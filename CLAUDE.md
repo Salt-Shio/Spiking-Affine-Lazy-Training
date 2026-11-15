@@ -29,27 +29,39 @@
   - 改了 `.drawio` 一定要重新匯出 `.drawio.svg`。
 - 使用者說自己閱讀能力不好，看不下比 paper 還長的東西。文件跟回覆都要短，多用表格、條列。
 
-## 目前進度（2026-11-11）
+## 目前進度（2026-11-14）
 
 - 架構討論照架構.md 的項目依序走：第一張圖（salt 的組成）第 1 ~ 7 項由下往上；第二張圖（salt 跟其他部分）第 8 ~ 14 項照資料流；最後談名字。「運作過程產生的資訊」一節橫跨各項，已談完。
-- **已定、已寫進架構.md 跟兩張圖**：第 1 ~ 11 項、「運作過程產生的資訊」。架構.md 裡寫著「待討論」「待重談」的，就是還沒談的。
+- **已定、已寫進架構.md 跟兩張圖**：第 1 ~ 13 項、「運作過程產生的資訊」。架構.md 裡寫著「待討論」「待重談」的，就是還沒談的（只剩第 14 項、名字）。
 - 2026-11-11 這個 session 定的、改的（接手要知道）：
   - `eval --check` 拿掉：重跑比對的真正用途是改程式後的回歸檢查，歸測試；測試要用 eval 的函式就自己呼叫。
   - 溢位分析整個拿掉（第 6 項、兩張圖已改）：起因是舊的寬度用浮點估、不準，現在用整數版量得準；別的樣本溢位時量化模型跟硬體仍逐位元一致，影響反映在準確率。eval 不記任何溢位資訊；要查用 notebook，要 salt 給什麼 helper 在第 13 項談。
   - eval 的輸出只有 log 跟逐筆 csv（`sample, label, pred, loss, score_0..9`），加三個入口共通的 config、執行紀錄。不另存指標檔、不做統計分析（混淆矩陣等由 notebook 讀 csv 算）、不記檔名。
   - 第 11 項依使用者要求整理過結構：共通規則收進「三個入口共通」、train 輸出兩張表合一、加「eval 指標」一小段、範例路徑統一成 `experiments/scale_10k/...`。另外修了第 10 項、「運作過程產生的資訊」裡指向「第 4、5 部分」的舊指標。
-- **下一步：第 12 項。** 先重新提第 12 項的分法，等使用者說可以（上次提了，使用者先要求整理第 11 項，分法還沒回）：
-  1. 結果資料夾讀寫的範圍：負責什麼、誰呼叫（入口寫、notebook 讀）、不碰人寫的 README。
-  2. 每種結果資料夾的檔名。第 11 項範例用舊文件的排法當暫名：`train_config.yaml`、`train_record.yaml`、`train_log.txt`、`train_metrics.csv`、`train_checkpoint.npz`、`train_weights/{epoch_XXX, best, final}.npz`；`quant_config.yaml`、`quant_record.yaml`、`quant_log.txt`、`quantized_model.npz`；`eval_config.yaml`、`eval_record.yaml`、`eval_log.txt`、`eval_predictions.csv`。
-  3. 執行紀錄：三個入口共用的欄位、續練那一筆的格式。
-  4. log 的共通機制：放在第 12 項是之前提的、使用者沒回過，要跟分法一起確認。
-  5. 人寫的文字：實驗理由放哪（第 9 項待重談）、結果資料夾的 README、哪些進 git。
-- 使用者要看整體時，要的是「每個入口：config 範例 + 指令範例 + 每個輸出檔（紀錄、權重、log、csv…）的內容範例」。第 12 項定檔名時可以沿用這種呈現。
+- 2026-11-11 第二個 session：第 12 項全部定案，寫進架構.md 第 12 項（另外連動改了第 9、10、11 項）：
+  - 每種結果一個 class（`TrainRun`、`QuantRun`、`EvalRun` 加共用父類別，暫名），用資料夾路徑建立；三個入口用自己那種寫、續練跟 notebook 用它讀。quant、eval 讀命令列給的模型檔直接用 salt 的存讀，不經過 class。
+  - 規則：config 只有 `weight_snapshot_every` 會改變檔案數量，新的輸出一律每次都寫、不加開關。
+  - 檔名加入口名前綴（quant、eval 慣例放在 train 底下，一棵樹裡有三份 config）；log 叫 `<入口名>.log`；checkpoint 不放進 `train_weights/`。
+  - 執行紀錄：`note`、`commit`、`changed_files`、`jax`、`device`、`started`、`command`、`resumes`，diff 全文集中放最後的 `diffs`；diff 範圍白名單 salt/、example/、data/（使用者擔心太長，用排版解決、不縮小範圍）；不記 `entry`；抓不到 commit 就報錯。
+  - log：拿掉 `record.log_level`，固定印 info（規劃要印的全是 info，留著只能選照常印或全不印）。
+  - 實驗理由：命令列 `--note` 寫進執行紀錄，必填、空字串報錯，續練也必填。
+  - 整個 experiments/ 不進 git；結果資料夾的 `README.md` 人寫、可有可無、class 不碰。
+- 2026-11-14：第 13 項全部定案，拆成 5 部分談，寫進架構.md 第 13 項（連動改了第 2、4、6、11 項、「運作過程產生的資訊」、第二張圖）：
+  - notebook 管什麼：不產生別人要依賴的結果、不寫任何檔、不被 import、不 import 入口。圖只顯示、不存檔，要放進文件的從畫面截圖。notebook 照常 commit，輸出一起進 git。
+  - 載入資料、讀結果：讀結果資料夾裡各入口的 config 重建當時的樣本；「epoch k 第 N 批」由 example 訓練的同一個函式算，epoch 從 1 算。
+  - 跑網路、看軌跡：每一步的時間由 salt 在記軌跡時跟 V 一起交出（第 2、4 項），跟 V 軌跡同一條路；空欄標成不是真事件；查溢位不另做 helper。
+  - 掃參數：量化規格由 notebook 直接呼叫 salt、不留檔；選定後印 YAML 進 configs/quant/，由入口重跑 quant、評 test。salt 的量化轉換包成一個函式（第 6、11 項）。第二張圖 notebooks → salt 的箭頭改成「跑網路、看軌跡、量化轉換」。使用者問過「選完再跑一次很怪」：eval 評 test 不算重跑；quant 重跑是為了正式檔有紀錄可重現（同 sklearn `refit`）。
+  - viz、共用的統計：一本用寫在那本，兩本以上照種類搬（畫圖 → viz、逐筆統計 → eval 指標、forward 縮減 → example）；viz 只吃陣列、不呼叫 salt（改了舊規則「viz 可以依賴 salt」，使用者同意）；新 viz 一開始只放中文字型設定。
+- **下一步：第 14 項 SALT-FPGA**。先讀 SALT-FPGA 那邊的參考腳本、舊的匯出程式，再照討論規則第 3 條提怎麼拆；下面「還沒談的項目」有舊決定可參考。
+- 使用者要看整體時，要的是「每個入口：config 範例 + 指令範例 + 每個輸出檔（紀錄、權重、log、csv…）的內容範例」。
 - 談過被否決、不要再提：
   - 用資料夾表達 config 之間的關係（照實驗分、一份 train config 一個資料夾）。
   - 從分類切入談運作過程產生的資訊（照誰用分、照大小留多久分）。
   - eval 的 csv 記檔名（樣本識別）：使用者說不用、沒看過這種做法。
   - eval 裡做溢位分析、統計分析、另存指標檔。
+  - notebook 的圖存檔（存進結果資料夾，或存進 docs/ 的圖資料夾）。
+  - notebook commit 前用 nbstripout 拿掉輸出。
+  - 掃量化規格時 notebook 呼叫入口函式；掃完把 notebook 裡算的量化參數存成正式檔（RAM、暫存檔）。
 - 暫時不談：chunk_size > 1 時的膜電位有沒有參考價值。
 - 新專案在分支 main，第一個 commit 是「架構討論：第 1 ~ 11 項定案」（2026-11-11）。commit 狀況以 `git log` 為準，使用者沒叫就不 commit。
 
@@ -100,34 +112,18 @@
 - 照搬舊專案的輸出（溢位分析的餘裕、溢位位置）沒問誰用；它的起因（浮點估寬度不準）早就不在了。舊功能先問：誰用、拿來做什麼、舊專案當初為什麼需要、那個原因還在不在。
 - 「不存的」清單混進跟主題無關的項目（容量出界），講法又抽象（「第 5 項保證不會被截掉」），使用者看不懂。只列相關的；要講就講具體機制（整批跑放不下會自動放大、重跑那一批）。
 - 使用者原則：每層 spike 數、膜電位軌跡、溢位這些 forward 細節，debug 一律由 notebook 自己跑；入口的輸出只放結果本身。
+- 第 12 項講了兩次都不清不楚：一開頭就給「只給路徑／連讀寫一起做」的比較表、函式名、「檔名寫在一處」這類格子，使用者不知道程式到底要多什麼。先用一句白話講程式想幹嘛（例：「多一個 Python class，用結果資料夾路徑建立，之後用這個物件存取那個資料夾裡的資料」），再給有它、沒它時同一件事的程式碼，最後才講取捨。說不出具體會出事的情境就老實講，或先問使用者實際怎麼用。
+- 使用者提「先存暫存檔、最後留要的」時，我自己解讀成「每組走入口、留結果資料夾再刪」，答了一大段；使用者其實是指「notebook 算的結果先留著，不要選完再重跑」。使用者的提議有歧義時，先用一句話講我的理解，再評估。
 
 ## 還沒談的項目：舊專案有哪些相關決定（只當參考，要重新審）
 
-- **12. 結果資料夾讀寫、experiments**
-  - 舊文件定的排法（只當參考）：
-    - 資料夾名 `experiments/<train config 名>_<時間>/`、底下 `quant/<quant config 名>/`、`eval/<eval config 名>/`：第 9、11 項已改成輸出位置由命令列直接給、不另定取名規則，這部分不用再談。
-    - 檔名：見上面「下一步」第 2 部分的暫名。舊的 eval 是 `eval_metrics.yaml`、`eval_network_outputs.npz`，第 11 項已改成只有逐筆 csv。
-  - 入口跟 notebook 都透過讀寫模組讀寫，不自己拼路徑。
-  - experiments/ 不進 git；結果資料夾裡的 config、人寫的 README 要不要進 git；讀寫模組不能碰人寫的 README。
-  - 實驗理由放哪要重談：註解不會進結果資料夾的 config（架構.md 第 9 項已標待重談）。提過的現成做法：W&B `wandb.init(notes=...)` 把說明跟設定分開記。
-  - 三個入口共用的執行紀錄欄位。
-  - log 的共通機制從「運作過程產生的資訊」移來這裡談（這個分法是我提的，使用者沒回，要先確認）。舊專案沒有用 logging，example 裡 8 個檔 26 處 print，終端機輸出沒有存檔。
-  - log：salt 每個模組只用自己的 logger 產生訊息（最上層加 NullHandler），錯誤一律 raise。example 照 config 的 `record.log_level` 設等級。終端機輸出就是 log（第 11 項已定）。
-- **13. notebooks、viz**
-  - notebook 不產生結果：透過 example 載入資料、讀結果，直接呼叫 salt 看軌跡，用 viz 畫圖（第二張圖底下拿掉的說明）。
-  - py 入口加 config：產生別人要靠的結果。
-  - notebook：讀存好的結果畫圖、挑樣本看、掃參數幫忙做決定；圖只顯示、不存檔；不被別的程式 import、不 import 入口。掃參數選出的規格寫成 config。
-  - 舊的 5 本 notebook 各自讀權重、重建資料、帶 `trace=True` 重跑、自己縮減；channel_firing_analysis、plot_metrics 把圖寫進結果資料夾；replay_animation import 入口腳本。舊的讀權重有 3 個函式。
-  - 權重位元數、f_a、f_V 怎麼試：使用者說要另外談。已釐清的部分：它們是輸入，暫存器寬度是用它們量出來的結果（方向只有一個），notebook 每試一組，寬度都會自動量出來。
-  - 畫圖函式只有一本 notebook 用，就寫在那本裡；兩本以上共用，才放進 viz/。viz 可以依賴 salt，salt 不依賴 matplotlib。
-  - 還沒談：notebook 查溢位（哪一筆、哪顆神經元、什麼時間）要 salt 給什麼 helper。「溢位那一欄 → 時間」要知道佇列內部，notebook 自己做不到（第 11 項拿掉溢位分析時移來）。
-  - 還沒談：notebook 要重現「訓練時的第 N 筆樣本」時，能不能透過讀寫模組讀結果資料夾裡 train config 的 data 節。
 - **14. SALT-FPGA**
   - 產生 `.mem` 的匯出功能移出訓練端：舊的 `fpga_export.py`、`tools/export_fpga.py` 搬到 SALT-FPGA，由那邊讀量化模型檔產生。
   - 要不要讀 eval 的逐筆 csv、要的話加哪些欄（例如輸出層暫存器整數值）：第 11 項留到這裡談。查過的事實：SALT-FPGA 輸出層交出暫存器整數值（膜電位回歸）或每顆的 fire 次數，乘縮放倍率、取最大在層外另外的模組（`docs/SNN/Concept/Layer-RTL/FC.md` 第 6 節）；現有參考腳本（`SaltNET/scripts/conv/gen_salt_conv_ref.py`）自己 import 訓練端重跑，只拿舊 eval 的 `spike_count` 核對。
   - SALT-FPGA 現有的參考腳本 import 的是舊專案，舊專案固定不動，所以那邊照常能用。訓練端不負責維持相容。
 - **名字**：library 叫 salt；example 要不要換名字。
 - **不屬於某一項、之後要處理的事**：
+  - 新專案的備份打包工具要不要沿用舊專案的 `tools/pack_snapshot.py`（experiments/ 不進 git，單一結果資料夾靠打包備份；第 12 項提過，實作時再說）。
   - plif-fc-check 分支（worktree `D:\Project\Spiking-Affine-Lazy-Training-plif`）：之後當成一種新的層加進來。
   - 舊專案 `experiments/` 裡的結果怎麼處理。
   - GPU 的 determinism flag 預設沒開，同一個亂數種子重跑會有浮點等級的分岔。

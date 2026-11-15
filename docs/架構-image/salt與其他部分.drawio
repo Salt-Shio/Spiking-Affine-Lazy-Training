@@ -128,7 +128,7 @@
         <mxCell id="e_exp_fpga" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="g_exp" target="fpga">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e_nb_salt" value="跑網路、看軌跡" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#9673a6;fontColor=#9673a6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="g_nb" target="g_salt">
+        <mxCell id="e_nb_salt" value="跑網路、看軌跡、量化轉換" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#9673a6;fontColor=#9673a6;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="g_nb" target="g_salt">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="e_nb_ex" value="載入資料、讀結果" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#9673a6;fontColor=#9673a6;exitX=0.0667;exitY=1;entryX=0.8246;entryY=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="g_nb" target="g_ex">
