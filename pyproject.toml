@@ -1,0 +1,13 @@
+[project]
+name = "spiking-affine-lazy-training"
+version = "0.0.0"
+description = "SALT-FPGA 的訓練端"
+requires-python = ">=3.13"
+# 不 pip install：從根目錄執行（python -m ...、pytest），套件清單見 requirements.txt。
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# 不安裝，所以把根目錄加進 sys.path，tests/ 底下才 import 得到 salt、example、data、viz。
+pythonpath = ["."]
+# tests/salt/、tests/data/ 等底下可能有同名的測試檔；importlib 模式不靠檔名區分模組。
+addopts = "-ra --import-mode=importlib"

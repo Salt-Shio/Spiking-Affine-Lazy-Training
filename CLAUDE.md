@@ -9,17 +9,17 @@
   - 演算法照搬思路；分工跟結構不照搬。
   - 舊專案的重構文件 `docs/重構問題分類.md`、`docs/專案重構問題.md` 只當參考。裡面寫「已定案」的，觀念本身可能有問題，引用時要附根據重新審，不能直接當成已定案。
   - 推導在舊專案 `docs/math/`，整數推論的規格在 `docs/量化模型推論.md`，決策紀錄在 `docs/問題紀錄.md`。新專案不重寫這些文件。
-  - 舊專案之後會固定在一個 commit 當比對答案，哪個 commit 在實作的第一步定。
+  - 比對答案固定用舊專案 commit db45172（第 1 步定）：它之後沒有 commit；它跟最後一個改程式的 2a25ea8 程式碼相同，中間只改 docs/、加 configs。
 - 舊專案程式位置（找參考用）：
   - `salt_core/`：`float/`（浮點掃描、替代梯度）、`quant/`（整數掃描、量化轉換、校準）、`connectivity/`（conv、fc 建佇列）、`layers/`、`network.py`、`stream.py`（事件流）、`capacity.py`、`decoder.py`、`io.py`、`trace.py`、`dormant.py`、`fpga_export.py`
   - `example/`：`train.py`、`training/`（loop、step、loss、optim、capacity_control、run_dir）、`models/conv_net.py`（config → 網路）、`quantize.py`、`quant_run.py`、`eval_test.py`、`utils.py`、`checkpoint.py`、`metrics_log.py`、`dormant.py`、`replay_epoch.py`、`notebooks/`
   - `data/src/nmnist.py`、`viz/`、`configs/`
 - 現行網路（舊專案 val 92.75% 那次）：輸入 2×34×34 → conv1（8 ch、k3 s2 p1）→ conv2（16 ch、k3 s2 p1）→ fc 1296→10（不 fire，膜電位回歸）。tau 16、v_th 1、alpha 2、init_k 5、每筆取 2000 筆事件、train 10000 / val 2000、batch 16、AdamW lr 5e-3 weight_decay 1e-2 加餘弦退火、60 epoch。
-- 名字：library 暫名 salt（舊專案叫 salt_core），開發者那一側暫名 example，架構討論最後再定。
+- 名字（已定，架構.md「名字」）：library 叫 salt（舊專案叫 salt_core），開發者那一側叫 example。
 
 ## 文件
 
-- `docs/架構.md`、`docs/TODO.md`（還沒寫），加上 docs/ 的一份實驗結果文件（記跨 run 比較、整理過的資訊，開始跑實驗才建）。單次 run 的觀察可以寫在那個結果資料夾的 README，形式自由。不另開數學、硬體約定之類的文件。
+- `docs/架構.md`、`docs/TODO.md`，加上 docs/ 的一份實驗結果文件（記跨 run 比較、整理過的資訊，開始跑實驗才建）。單次 run 的觀察可以寫在那個結果資料夾的 README，形式自由。不另開數學、硬體約定之類的文件。
 - **架構.md**：照圖的結構，一個框一個框解釋它負責什麼、吃什麼、回傳什麼。不寫怎麼實作；介面、檔名、函式名做到那一步時才定。
 - **TODO.md**：架構全部確認後才規劃。先只列幾個大標題，讓人知道大概會經過哪些階段，不要一開始就展開細節。
 - **圖**：放在 `docs/架構-image/`，用 draw.io 畫，匯出成可編輯的 `.drawio.svg` 放進架構.md。
@@ -29,10 +29,23 @@
   - 改了 `.drawio` 一定要重新匯出 `.drawio.svg`。
 - 使用者說自己閱讀能力不好，看不下比 paper 還長的東西。文件跟回覆都要短，多用表格、條列。
 
-## 目前進度（2026-11-14）
+## 目前進度（2026-11-16）
 
-- 架構討論照架構.md 的項目依序走：第一張圖（salt 的組成）第 1 ~ 7 項由下往上；第二張圖（salt 跟其他部分）第 8 ~ 14 項照資料流；最後談名字。「運作過程產生的資訊」一節橫跨各項，已談完。
-- **已定、已寫進架構.md 跟兩張圖**：第 1 ~ 13 項、「運作過程產生的資訊」。架構.md 裡寫著「待討論」「待重談」的，就是還沒談的（只剩第 14 項、名字）。
+- **架構討論全部完成**（2026-11-15）：第 1 ~ 14 項、「運作過程產生的資訊」、名字都已寫進架構.md 跟兩張圖。
+- **實作照 `docs/TODO.md` 的 13 步走**（2026-11-16 使用者同意）。每一步：
+  1. 討論這一步的檔名、函式名、介面、測試要測什麼，照討論規則一則一個決定。
+  2. 實作、跑測試。
+  3. 交給使用者 review：新增、修改的檔，完整測試結果，跟舊專案比對的結果，自己多補、沒討論過的細節。
+  4. 使用者說可以才 commit，進下一步。
+- 驗證：能逐位元比的都跟舊專案比；訓練之後抽樣順序不同（第 8 項），只能比準確率。
+- 第 1 步「準備」完成（2026-11-16）：專案骨架（樹見 commit「實作第 1 步」）、比對答案用 db45172、執行環境。
+  - 比對的理由（使用者問過「為什麼參考舊專案」）：比的是舊專案算出的數字，不是結構；它的數字有 val 92.75%、SALT-FPGA testbench 答案兩個證據。重寫最怕算錯不報錯，逐步比才知道錯在哪一步。對不上時查哪邊錯，新設計故意改的地方不比。
+- **目前在第 2 步**：開頭先用 data 的例子談參考檔怎麼產生（從第 1 步移過來：第 1 步用不到，第 2 步才有具體要比的東西）。我的建議是在舊專案 db45172 跑產生程式存成 npz，放 `tests/reference/`，新測試只讀檔（新舊都有 `data`、`example`，同一個 process import 兩邊會撞名）。
+- 記到第 12 步：舊 notebook 直接 `from example.utils import ...`，但舊專案沒安裝，查不到怎麼找到套件；新專案不安裝時 notebook 怎麼 import 要在第 12 步解決。
+
+以下是架構討論期間的紀錄（接手要知道的背景）：
+
+- 架構討論照架構.md 的項目依序走：第一張圖（salt 的組成）第 1 ~ 7 項由下往上；第二張圖（salt 跟其他部分）第 8 ~ 14 項照資料流；最後談名字。
 - 2026-11-11 這個 session 定的、改的（接手要知道）：
   - `eval --check` 拿掉：重跑比對的真正用途是改程式後的回歸檢查，歸測試；測試要用 eval 的函式就自己呼叫。
   - 溢位分析整個拿掉（第 6 項、兩張圖已改）：起因是舊的寬度用浮點估、不準，現在用整數版量得準；別的樣本溢位時量化模型跟硬體仍逐位元一致，影響反映在準確率。eval 不記任何溢位資訊；要查用 notebook，要 salt 給什麼 helper 在第 13 項談。
@@ -52,7 +65,7 @@
   - 跑網路、看軌跡：每一步的時間由 salt 在記軌跡時跟 V 一起交出（第 2、4 項），跟 V 軌跡同一條路；空欄標成不是真事件；查溢位不另做 helper。
   - 掃參數：量化規格由 notebook 直接呼叫 salt、不留檔；選定後印 YAML 進 configs/quant/，由入口重跑 quant、評 test。salt 的量化轉換包成一個函式（第 6、11 項）。第二張圖 notebooks → salt 的箭頭改成「跑網路、看軌跡、量化轉換」。使用者問過「選完再跑一次很怪」：eval 評 test 不算重跑；quant 重跑是為了正式檔有紀錄可重現（同 sklearn `refit`）。
   - viz、共用的統計：一本用寫在那本，兩本以上照種類搬（畫圖 → viz、逐筆統計 → eval 指標、forward 縮減 → example）；viz 只吃陣列、不呼叫 salt（改了舊規則「viz 可以依賴 salt」，使用者同意）；新 viz 一開始只放中文字型設定。
-- **下一步：第 14 項 SALT-FPGA**。先讀 SALT-FPGA 那邊的參考腳本、舊的匯出程式，再照討論規則第 3 條提怎麼拆；下面「還沒談的項目」有舊決定可參考。
+- 2026-11-15：第 14 項、名字定案（見架構.md）。
 - 使用者要看整體時，要的是「每個入口：config 範例 + 指令範例 + 每個輸出檔（紀錄、權重、log、csv…）的內容範例」。
 - 談過被否決、不要再提：
   - 用資料夾表達 config 之間的關係（照實驗分、一份 train config 一個資料夾）。
@@ -95,7 +108,10 @@
     - 兩者都不是、只是重複的苦工 → salt 給可選的 helper。
 11. 列過的項目不能自己拿掉。拿掉一段說明時，要講它會在哪一項再提出來。
 12. 回報時列出新增的檔。暫存檔放 scratchpad，用完就刪。
-13. 要跑程式前，先問用哪個 conda 環境（`D:\miniconda3\envs\{名字}`）。
+13. 執行環境（第 1 步定）：WSL 的 Ubuntu-22.04，conda 環境 `jax`（`/home/salt/miniconda3/envs/jax`，jax 0.11.1、Python 3.13），跟舊專案共用。
+    - 兩個專案都不 pip install，各自從根目錄執行（`python -m ...`、`pytest`），才不會 `data`、`example`、`viz` 撞名。
+    - 從 Bash 工具呼叫要加 `MSYS_NO_PATHCONV=1`，不然 Git Bash 會把 `/mnt/...` 改成 Windows 路徑。例：`MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-22.04 -- bash -lc "cd /mnt/d/Project/Spiking-Affine-Lazy-Training-refactor && ~/miniconda3/envs/jax/bin/python -m pytest"`
+    - 之後要升級 jax、舊專案又還要再產生參考檔時，才 clone 一份環境留給舊專案。
 
 ### 之前的 agent 被指出的問題（不要再犯）
 
@@ -115,17 +131,14 @@
 - 第 12 項講了兩次都不清不楚：一開頭就給「只給路徑／連讀寫一起做」的比較表、函式名、「檔名寫在一處」這類格子，使用者不知道程式到底要多什麼。先用一句白話講程式想幹嘛（例：「多一個 Python class，用結果資料夾路徑建立，之後用這個物件存取那個資料夾裡的資料」），再給有它、沒它時同一件事的程式碼，最後才講取捨。說不出具體會出事的情境就老實講，或先問使用者實際怎麼用。
 - 使用者提「先存暫存檔、最後留要的」時，我自己解讀成「每組走入口、留結果資料夾再刪」，答了一大段；使用者其實是指「notebook 算的結果先留著，不要選完再重跑」。使用者的提議有歧義時，先用一句話講我的理解，再評估。
 
-## 還沒談的項目：舊專案有哪些相關決定（只當參考，要重新審）
+## 不屬於某一項、之後要處理的事
 
-- **14. SALT-FPGA**
-  - 產生 `.mem` 的匯出功能移出訓練端：舊的 `fpga_export.py`、`tools/export_fpga.py` 搬到 SALT-FPGA，由那邊讀量化模型檔產生。
-  - 要不要讀 eval 的逐筆 csv、要的話加哪些欄（例如輸出層暫存器整數值）：第 11 項留到這裡談。查過的事實：SALT-FPGA 輸出層交出暫存器整數值（膜電位回歸）或每顆的 fire 次數，乘縮放倍率、取最大在層外另外的模組（`docs/SNN/Concept/Layer-RTL/FC.md` 第 6 節）；現有參考腳本（`SaltNET/scripts/conv/gen_salt_conv_ref.py`）自己 import 訓練端重跑，只拿舊 eval 的 `spike_count` 核對。
-  - SALT-FPGA 現有的參考腳本 import 的是舊專案，舊專案固定不動，所以那邊照常能用。訓練端不負責維持相容。
-- **名字**：library 叫 salt；example 要不要換名字。
-- **不屬於某一項、之後要處理的事**：
+第 14 項、名字已定案（見架構.md）。下面這些已列進 `docs/TODO.md`：最後一條在第 1、2 步，其餘在第 13 步「收尾」。
+
+- **清單**：
   - 新專案的備份打包工具要不要沿用舊專案的 `tools/pack_snapshot.py`（experiments/ 不進 git，單一結果資料夾靠打包備份；第 12 項提過，實作時再說）。
   - plif-fc-check 分支（worktree `D:\Project\Spiking-Affine-Lazy-Training-plif`）：之後當成一種新的層加進來。
   - 舊專案 `experiments/` 裡的結果怎麼處理。
   - GPU 的 determinism flag 預設沒開，同一個亂數種子重跑會有浮點等級的分岔。
   - 硬體那邊還沒正式訂同一毫秒事件的先後約定。
-  - 比對答案用舊專案哪個 commit、參考檔怎麼產生：實作第一步定。之後改程式的回歸檢查也在這裡處理（寫成測試，不在 eval）。
+  - 比對答案用舊專案哪個 commit（第 1 步定：db45172）、參考檔怎麼產生（第 2 步開頭談）。之後改程式的回歸檢查也在這裡處理（寫成測試，不在 eval）。
