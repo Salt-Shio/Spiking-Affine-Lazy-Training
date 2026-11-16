@@ -1,0 +1,109 @@
+<mxfile host="drawio">
+  <diagram id="data" name="data 塊">
+    <mxGraphModel dx="1300" dy="520" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="510" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="src" value="&lt;b&gt;原始 N-MNIST 資料夾&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="92" width="170" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_data" value="data 塊（只用 numpy）" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="20" width="820" height="470" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_mvs" value="make_val_split.py（一次性）" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="55" width="780" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_split" value="&lt;b&gt;split_train_val&lt;/b&gt;&lt;br&gt;切成 Train/、Val/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="280" y="90" width="200" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_copy" value="&lt;b&gt;copy_into&lt;/b&gt;&lt;br&gt;複製到暫存資料夾" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="90" width="200" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_check" value="&lt;b&gt;check&lt;/b&gt;&lt;br&gt;逐檔核對" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="800" y="90" width="200" height="55" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ds" value="&lt;b&gt;data/datasets/N-MNIST/&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="560" y="190" width="260" height="45" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_nm" value="nmnist.py" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="260" width="780" height="210" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_shared" value="兩支共用" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#f8fbf6;strokeColor=#82b366;verticalAlign=top;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="275" y="295" width="150" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_root" value="&lt;b&gt;DATASET_ROOT&lt;/b&gt;&lt;br&gt;資料集放哪" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="285" y="325" width="130" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_list" value="&lt;b&gt;_list_files&lt;/b&gt;&lt;br&gt;列出檔案、標籤" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="285" y="390" width="130" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_load" value="load_split" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#f8fbf6;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="485" y="295" width="540" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_pick" value="&lt;b&gt;抽樣&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="500" y="350" width="100" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_decode" value="&lt;b&gt;_decode_bin_file&lt;/b&gt;&lt;br&gt;.bin → 事件" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="630" y="350" width="150" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_fit" value="&lt;b&gt;_fit_length&lt;/b&gt;&lt;br&gt;截斷、補空位" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="810" y="350" width="110" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_out" value="&lt;b&gt;Split&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="945" y="350" width="70" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ex" value="&lt;b&gt;資料集轉接&lt;/b&gt;（example）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="340" width="170" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="fpga" value="&lt;b&gt;SALT-FPGA&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="390" width="170" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_src" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="src" target="f_split">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_split_copy" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_split" target="f_copy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_copy_check" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_copy" target="f_check">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_check_ds" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="f_check" target="ds">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_mvs_shared" value="用" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.1538;exitY=1;entryX=0.7;entryY=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="g_mvs" target="g_shared">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_ds_load" value="讀" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.3796;entryY=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ds" target="g_load">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_load_shared" value="用" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="g_load" target="g_shared">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_pick_decode" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_pick" target="f_decode">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_decode_fit" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_decode" target="f_fit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_fit_out" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_fit" target="f_out">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_out_ex" value="Split" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.1667;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_out" target="ex">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_out_fpga" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.8333;entryX=0;entryY=0.25;" edge="1" parent="1" source="f_out" target="fpga">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
