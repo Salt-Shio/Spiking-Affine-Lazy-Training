@@ -1,0 +1,130 @@
+<mxfile host="drawio">
+  <diagram id="scan" name="scan 塊">
+    <mxGraphModel dx="1340" dy="490" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1340" pageHeight="490" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="g_scan" value="scan 塊（salt/scan/，用 jax）" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="990" height="390" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c_queue" value="&lt;b&gt;ScanQueue&lt;/b&gt;&lt;br&gt;表：conv、fc 交出同一種" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="75" width="200" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_take" value="&lt;b&gt;take_weights&lt;/b&gt;&lt;br&gt;每欄的權重，真事件之後是 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="200" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_per" value="&lt;b&gt;per_neuron&lt;/b&gt;&lt;br&gt;每列的值展開到每顆神經元" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="200" height="55" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_float" value="float_scan" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="290" y="60" width="480" height="310" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_check" value="&lt;b&gt;_check_settings&lt;/b&gt;&lt;br&gt;設定檢查" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="310" y="100" width="210" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_ab" value="&lt;b&gt;換成 (a, b)&lt;/b&gt;&lt;br&gt;衰減、權重 × 增益" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="310" y="200" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_step" value="&lt;b&gt;step&lt;/b&gt;（_compose、_fire_in_window）&lt;br&gt;一步拿 chunk_size 欄，找第一個 fire" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="545" y="200" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_bound" value="&lt;b&gt;_extra_steps_upper_bound&lt;/b&gt;&lt;br&gt;最多要多掃幾次" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="545" y="300" width="170" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_atan" value="&lt;b&gt;atan_spike&lt;/b&gt;&lt;br&gt;fire 強度、替代梯度" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="545" y="100" width="210" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c_result" value="&lt;b&gt;FloatScanResult&lt;/b&gt;&lt;br&gt;浮點掃描的結果" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="810" y="200" width="180" height="55" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ex_layer" value="&lt;b&gt;conv、fc 層&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="40" width="210" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_read" value="&lt;b&gt;解碼、容量處理&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="205" width="210" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_int" value="&lt;b&gt;整數版掃描&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="425" width="210" height="45" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_queue_take" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c_queue" target="f_take">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_queue_ab" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.2;" edge="1" parent="1" source="c_queue" target="f_ab">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="265" y="102.5"/>
+              <mxPoint x="265" y="211"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_take_ab" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.7;entryX=0;entryY=0.7;" edge="1" parent="1" source="f_take" target="f_ab">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_per_ab" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0.3;entryY=1;" edge="1" parent="1" source="f_per" target="f_ab">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_check_ab" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="f_check" target="f_ab">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_ab_step" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_ab" target="f_step">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_ab_bound" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=0.7;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_ab" target="f_bound">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="457" y="327.5"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_atan_step" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="f_atan" target="f_step">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_step_result" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_step" target="c_result">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_bound_result" value="多掃次數" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0.5;entryY=1;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_bound" target="c_result">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="327.5"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_queue_layer" value="建佇列產生這種表" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=0;entryX=0;entryY=0.2;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c_queue" target="ex_layer">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="49"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_float_layer" value="呼叫" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.05;entryX=0;entryY=0.78;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="g_float" target="ex_layer">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_result_layer" value="抽輸出讀 fire、fire 那筆的強度" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=0;entryX=0.25;entryY=1;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c_result" target="ex_layer">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="130"/>
+              <mxPoint x="1162.5" y="130"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_result_read" value="讀強度加總、&lt;br&gt;最後的 V、多掃次數" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c_result" target="ex_read">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_per_int" value="沿用表、take_weights、per_neuron" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_per" target="ex_int">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="140" y="447.5"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
