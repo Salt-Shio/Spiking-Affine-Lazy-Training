@@ -12,6 +12,7 @@ from typing import Literal, get_args
 import jax
 import numpy as np
 
+from salt.checks import check_int, check_number
 from salt.scan.int_scan import MAX_DECAY_FRAC_BITS, MAX_REGISTER_BITS, OverflowMode, RoundMode
 
 Granularity = Literal["per_channel", "per_tensor"]
@@ -27,7 +28,7 @@ class MeasuredRegister:
     extra_bits: int
 
     def __post_init__(self):
-        _check_int("extra_bits", self.extra_bits, 0)
+        check_int("extra_bits", self.extra_bits, 0)
 
 
 @dataclass(frozen=True)
@@ -36,7 +37,7 @@ class FixedRegister:
     bits: int
 
     def __post_init__(self):
-        _check_int("bits", self.bits, 2, MAX_REGISTER_BITS)
+        check_int("bits", self.bits, 2, MAX_REGISTER_BITS)
 
 
 # 種類名 → 暫存器寬度的寫法。config 讀取照 `register: {type: measured, ...}` 的 type 查這張表
@@ -56,15 +57,11 @@ class QuantSpec:
     register: MeasuredRegister | FixedRegister  # 暫存器寬度：量出來再加幾位，或直接指定
 
     def __post_init__(self):
-        _check_int("weight_bits", self.weight_bits, 2)
+        check_int("weight_bits", self.weight_bits, 2)
         _check_choice("granularity", self.granularity, Granularity)
-        clip = self.clip_percentile
-        if isinstance(clip, bool) or not isinstance(clip, (int, float)):
-            raise TypeError(f"clip_percentile 要是數字，拿到 {clip!r}")
-        if not 0 < clip <= 100:
-            raise ValueError(f"clip_percentile 要在 0（不含）~ 100，拿到 {clip}")
-        _check_int("f_a", self.f_a, 1, MAX_DECAY_FRAC_BITS)
-        _check_int("f_V", self.f_V, 0)
+        check_number("clip_percentile", self.clip_percentile, 0, low_inclusive=False, high=100)
+        check_int("f_a", self.f_a, 1, MAX_DECAY_FRAC_BITS)
+        check_int("f_V", self.f_V, 0)
         if self.weight_bits + self.f_V > _MAX_WEIGHT_BITS_PLUS_F_V:
             raise ValueError(f"weight_bits + f_V 要 ≤ {_MAX_WEIGHT_BITS_PLUS_F_V}（權重碼 × 2^f_V 加上暫存器的值"
                              f"要放得進 int32），拿到 {self.weight_bits} + {self.f_V}")
@@ -107,7 +104,7 @@ def make_quant_params(spec: QuantSpec, *, register_bits: int, weight_codes, scal
     """
     if not isinstance(spec, QuantSpec):
         raise TypeError(f"spec 要是 QuantSpec，拿到 {type(spec).__name__}")
-    _check_int("register_bits", register_bits, 2, MAX_REGISTER_BITS)
+    check_int("register_bits", register_bits, 2, MAX_REGISTER_BITS)
     if isinstance(spec.register, FixedRegister) and register_bits != spec.register.bits:
         raise ValueError(f"規格的暫存器寬度直接指定 {spec.register.bits} 位元，register_bits 卻是 {register_bits}")
 
@@ -142,16 +139,6 @@ def make_quant_params(spec: QuantSpec, *, register_bits: int, weight_codes, scal
 
     return QuantParams(spec=spec, register_bits=register_bits, weight_codes=codes.astype(np.int32), scales=scales,
                        decay_table=table.astype(np.int32), v_th=None if v_th is None else v_th.astype(np.int32))
-
-
-def _check_int(name: str, value, low: int, high: int | None = None) -> None:
-    """value 要是 int（不收 bool）、在 low ~ high；high 是 None 時只看下限。型別不對 TypeError，範圍不對 ValueError。"""
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} 要是 int，拿到 {value!r}")
-    if high is None and value < low:
-        raise ValueError(f"{name} 要 ≥ {low}，拿到 {value}")
-    if high is not None and not low <= value <= high:
-        raise ValueError(f"{name} 要在 {low} ~ {high}，拿到 {value}")
 
 
 def _check_choice(name: str, value, choices) -> None:
