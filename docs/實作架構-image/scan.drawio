@@ -1,6 +1,6 @@
 <mxfile host="drawio">
   <diagram id="scan" name="scan 塊">
-    <mxGraphModel dx="1420" dy="680" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1420" pageHeight="680" math="0" shadow="0">
+    <mxGraphModel dx="1500" dy="720" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="720" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -58,13 +58,13 @@
         </mxCell>
 
         <mxCell id="ex_layer" value="&lt;b&gt;conv、fc 層&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1110" y="40" width="210" height="45" as="geometry"/>
+          <mxGeometry x="1200" y="40" width="210" height="45" as="geometry"/>
         </mxCell>
         <mxCell id="ex_read" value="&lt;b&gt;解碼、容量處理&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1110" y="205" width="210" height="45" as="geometry"/>
+          <mxGeometry x="1200" y="205" width="210" height="45" as="geometry"/>
         </mxCell>
         <mxCell id="ex_quant" value="&lt;b&gt;量化轉換&lt;/b&gt;（量寬度）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1110" y="530" width="210" height="45" as="geometry"/>
+          <mxGeometry x="1200" y="530" width="210" height="45" as="geometry"/>
         </mxCell>
 
         <!-- 共用的表跟函式 → 兩種掃描 -->
@@ -164,7 +164,7 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="900" y="130"/>
-              <mxPoint x="1162.5" y="130"/>
+              <mxPoint x="1252.5" y="130"/>
             </Array>
           </mxGeometry>
         </mxCell>
@@ -178,26 +178,26 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="936" y="640"/>
-              <mxPoint x="1345" y="640"/>
-              <mxPoint x="1345" y="227.5"/>
+              <mxPoint x="1435" y="640"/>
+              <mxPoint x="1435" y="227.5"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="e_int_result_layer" value="抽輸出讀 fire" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.3;exitY=1;entryX=1;entryY=0.5;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c_int_result" target="ex_layer">
-          <mxGeometry relative="1" as="geometry">
+          <mxGeometry x="-0.3" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="864" y="650"/>
-              <mxPoint x="1365" y="650"/>
-              <mxPoint x="1365" y="62.5"/>
+              <mxPoint x="864" y="665"/>
+              <mxPoint x="1455" y="665"/>
+              <mxPoint x="1455" y="62.5"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="e_int_layer" value="呼叫" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=1;entryX=1;entryY=0.2;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="g_int" target="ex_layer">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="530" y="660"/>
-              <mxPoint x="1385" y="660"/>
-              <mxPoint x="1385" y="49"/>
+              <mxPoint x="530" y="690"/>
+              <mxPoint x="1475" y="690"/>
+              <mxPoint x="1475" y="49"/>
             </Array>
           </mxGeometry>
         </mxCell>
