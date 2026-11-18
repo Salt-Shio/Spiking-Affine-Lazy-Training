@@ -56,4 +56,5 @@
 - 舊專案 `experiments/` 裡的結果怎麼處理。
 - GPU determinism flag 預設沒開，同一個種子重跑有浮點等級的分岔。
 - 硬體還沒正式訂同一毫秒事件的先後約定。
+- 輸出層的預測怎麼跟硬體一致：salt 整數版的預測是「暫存器值 × 2^(−f_V) × 每顆的縮放倍率 s_i」（float32）取最大。SALT-FPGA 乘 s_i、argmax 的模組還沒設計：放 FPGA 還是 PS、輸出層要不要改 per_tensor 都還沒定（SALT-FPGA `docs/SNN/Todo/csnn_pl_implementation_todo.md`）。per_tensor（直接比暫存器）、或放在 PS 用 float32 算時對得上；per_channel 放在 FPGA、s_i 換成定點整數乘時，salt 要照硬體的定點格式算（例如規格多一個 s_i 的位元數），分數很接近時預測才會一致。
 - 舊 notebook 直接 `from example.utils import ...`，但舊專案沒安裝，查不到怎麼找到套件；新專案不安裝時 notebook 怎麼 import 要解決。

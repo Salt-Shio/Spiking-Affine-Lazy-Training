@@ -5,7 +5,7 @@ tau = 4（每 ms 乘 0.75）、v_th = 1、alpha = 2：
 - 欄 0：V = 0.6
 - 欄 1：V = 0.6 × 0.75 + 0.6 = 1.05 ≥ 1 → fire，V 歸 0
 - 欄 2：V = 0 × 0.75³ + 0.9 = 0.9
-1. 手算：基準例子、一步拿好幾欄、一段的第一欄就 fire、空欄、conv 補的那欄、增益、不 fire 的層、神經元編號。
+1. 手算：基準例子、一步拿好幾欄、一段的第一欄就 fire、空欄、conv 補的那欄、增益、不 fire 的層（不用多掃）、神經元編號。
 2. chunk_size：fire 的欄、最後的 V 跟 chunk_size 無關。
 3. 步數：上界、多給的步數不改結果、沒掃完時回報的多掃次數。
 4. 梯度：替代梯度的公式；兩種強度、最後的 V 對權重的梯度跟手算一樣（chunk_size 1、3）；梯度傳得到增益。
@@ -44,6 +44,11 @@ def _scan(queue, weights, gains=None, *, tau=4.0, v_th=1.0, alpha=2.0, chunk_siz
           trace=False):
     return float_scan(queue, jnp.asarray(weights, dtype=jnp.float32), gains, tau=tau, v_th=v_th, alpha=alpha,
                       chunk_size=chunk_size, extra_steps=extra_steps, trace=trace)
+
+
+def _scan_without_fire(queue, weights, gains=None, **settings):
+    """不 fire 的層：v_th、alpha、多掃次數都是 None。"""
+    return _scan(queue, weights, gains, v_th=None, alpha=None, extra_steps=None, **settings)
 
 
 def _random_case(seed: int, n_channels=4, n_rows=3, n_columns=40, n_positions=9):
@@ -128,20 +133,20 @@ def test_gains_taken_by_event_index():
     queue = _row_queue([0, 0, 0], event_index=[2, 0, 1])
     gains = jnp.asarray([0.5, 1.0, 3.0], dtype=jnp.float32)
     weights = [[0.1, 0.2, 0.4]]
-    with_gains = _scan(queue, weights, gains, v_th=None, alpha=None)
-    without_gains = _scan(queue, weights, None, v_th=None, alpha=None)
+    with_gains = _scan_without_fire(queue, weights, gains)
+    without_gains = _scan_without_fire(queue, weights)
     np.testing.assert_allclose(np.asarray(with_gains.v_final), [0.8], rtol=1e-6)
     np.testing.assert_allclose(np.asarray(without_gains.v_final), [0.7], rtol=1e-6)
 
 
 def test_layer_without_fire():
-    """基準例子不 fire：V = 1.05 × 0.75³ + 0.9 = 1.34296875。"""
-    result = _scan(_row_queue(BASE_DELTA_T), BASE_WEIGHTS, v_th=None, alpha=None, chunk_size=2)
+    """基準例子不 fire：V = 1.05 × 0.75³ + 0.9 = 1.34296875。不用多掃，多掃次數的需求是 None。"""
+    result = _scan_without_fire(_row_queue(BASE_DELTA_T), BASE_WEIGHTS, chunk_size=2)
     np.testing.assert_allclose(np.asarray(result.v_final), [1.05 * DECAY ** 3 + 0.9], rtol=1e-6)
     assert not np.asarray(result.fired).any()
     assert not np.asarray(result.spike_strength).any()
     assert not np.asarray(result.step_strength).any()
-    assert int(result.extra_steps_needed) == 0
+    assert result.extra_steps_needed is None
 
 
 def test_neuron_order_channel_major():
@@ -151,7 +156,7 @@ def test_neuron_order_channel_major():
                       weight_index=jnp.asarray([[0, 1], [2, 0]], dtype=jnp.int32),
                       event_index=jnp.zeros((2, 2), dtype=jnp.int32),
                       n_real=jnp.asarray([2, 1], dtype=jnp.int32))
-    result = _scan(queue, [[0.1, 0.2, 0.4], [1.0, 2.0, 4.0]], v_th=None, alpha=None)
+    result = _scan_without_fire(queue, [[0.1, 0.2, 0.4], [1.0, 2.0, 4.0]])
     np.testing.assert_allclose(np.asarray(result.v_final), [0.3, 0.4, 3.0, 4.0], rtol=1e-6)
 
 
@@ -274,7 +279,7 @@ def test_gradient_reaches_gains():
     weights = [[0.1, 0.2, 0.4]]
 
     def final_v(gains):
-        return _scan(queue, weights, gains, v_th=None, alpha=None).v_final[0]
+        return _scan_without_fire(queue, weights, gains).v_final[0]
 
     grads = jax.grad(final_v)(jnp.asarray([0.5, 1.0, 3.0], dtype=jnp.float32))
     np.testing.assert_allclose(np.asarray(grads), [0.2, 0.4, 0.1], rtol=1e-6)
@@ -307,6 +312,8 @@ def test_trace_does_not_change_results():
     (dict(tau=0.5), "tau 要 ≥ 1"),
     (dict(v_th=None), "v_th、alpha 要一起給"),
     (dict(alpha=None), "v_th、alpha 要一起給"),
+    (dict(v_th=None, alpha=None, extra_steps=0), "不 fire 的層不用多掃，extra_steps 要是 None"),
+    (dict(extra_steps=None), "會 fire 的層要給多掃次數 extra_steps"),
     (dict(v_th=0.0), "v_th 要 > 0"),
     (dict(alpha=-1.0), "alpha 要 > 0"),
     (dict(chunk_size=0), "chunk_size 要 ≥ 1"),

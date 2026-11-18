@@ -39,7 +39,7 @@ atan_spike.defvjp(_atan_spike_fwd, _atan_spike_bwd)
 @jax.tree_util.register_dataclass
 @dataclass(frozen=True, eq=False)
 class FloatScanResult:
-    """一層浮點掃描的結果。神經元編號 = channel × 列數 + 列。步數 = ⌈欄數 ÷ chunk_size⌉ + 多掃次數。"""
+    """一層浮點掃描的結果。神經元編號 = channel × 列數 + 列。步數 = ⌈欄數 ÷ chunk_size⌉ + 多掃次數（不 fire 的層沒有）。"""
     fired: jax.Array           # (神經元數, 步數) bool，這一步有沒有 fire
     fire_column: jax.Array     # (神經元數, 步數) int32，fire 的是第幾欄；沒 fire 的位置沒有意義
     spike_strength: jax.Array  # (神經元數, 步數) float32，fire 那筆自己的強度（forward 是 1），
@@ -47,13 +47,13 @@ class FloatScanResult:
     step_strength: jax.Array   # (神經元數, 步數) float32，這一步每筆真事件的強度加總，有 fire 就算到
                                # fire 那筆為止；頻率、群體解碼加總它，沒 fire 的事件也帶梯度
     v_final: jax.Array         # (神經元數,) float32，最後的 V
-    extra_steps_needed: jax.Array  # int32 純量，要掃幾次的上界減掉 ⌈欄數 ÷ chunk_size⌉，
-                                   # 跟容量處理記的多掃次數同一種數；不 fire 的層是 0
+    extra_steps_needed: jax.Array | None  # int32 純量，要掃幾次的上界減掉 ⌈欄數 ÷ chunk_size⌉，
+                                          # 跟容量處理記的多掃次數同一種數；不 fire 的層不用多掃，是 None
     v_steps: jax.Array | None  # (神經元數, 步數) float32，每一步結束時的 V（fire 的話是歸 0 之後）；記軌跡才有
 
 
 def float_scan(queue: ScanQueue, weights: jax.Array, gains: jax.Array | None, *, tau: float,
-               v_th: float | None, alpha: float | None, chunk_size: int, extra_steps: int,
+               v_th: float | None, alpha: float | None, chunk_size: int, extra_steps: int | None,
                trace: bool = False) -> FloatScanResult:
     """一層的浮點掃描。
 
@@ -64,7 +64,7 @@ def float_scan(queue: ScanQueue, weights: jax.Array, gains: jax.Array | None, *,
     tau: 衰減的時間常數，≥ 1。
     v_th、alpha: 門檻、替代梯度的銳度，都 > 0；不 fire 的層兩個都是 None。
     chunk_size: 一步最多拿幾欄，≥ 1。
-    extra_steps: 多掃次數，≥ 0。
+    extra_steps: 多掃次數，≥ 0；不 fire 的層不用多掃，是 None。
     trace: True 時多交每一步的 V，chunk_size 要是 1。
     tau 到 trace 都是 Python 數值，jit 時當固定參數。設定不合時 raise ValueError。
     """
@@ -109,14 +109,14 @@ def float_scan(queue: ScanQueue, weights: jax.Array, gains: jax.Array | None, *,
             outputs = outputs + (v_next,)
         return (v_next, pointer + consumed), outputs
 
-    n_steps = _steps_without_fire(n_columns, chunk_size) + extra_steps
+    n_steps = _steps_without_fire(n_columns, chunk_size) + (0 if extra_steps is None else extra_steps)
     init = (jnp.zeros(n_neurons, dtype=jnp.float32), jnp.zeros(n_neurons, dtype=jnp.int32))
     (v_final, pointer_final), outputs = jax.lax.scan(step, init, None, length=n_steps)
     # scan 疊出來是 (步數, 神經元數)，轉成 (神經元數, 步數)
     outputs = [values.T for values in outputs]
 
     if v_th is None:
-        extra_steps_needed = jnp.zeros((), dtype=jnp.int32)
+        extra_steps_needed = None
     else:
         upper_bound = _extra_steps_upper_bound(b, v_th, chunk_size)
         # 有沒有被截掉，直接看每顆神經元是不是都掃到最後一欄；上界負責的是沒掃夠時要放大多少。
@@ -131,7 +131,7 @@ def float_scan(queue: ScanQueue, weights: jax.Array, gains: jax.Array | None, *,
 
 
 def _check_settings(tau: float, v_th: float | None, alpha: float | None, chunk_size: int,
-                    extra_steps: int, trace: bool) -> None:
+                    extra_steps: int | None, trace: bool) -> None:
     """float_scan 的設定檢查，不合時 raise ValueError。"""
     if tau < 1:
         raise ValueError(f"tau 要 ≥ 1（每 ms 衰減成 1 − 1/tau 倍），拿到 {tau}")
@@ -144,7 +144,11 @@ def _check_settings(tau: float, v_th: float | None, alpha: float | None, chunk_s
         raise ValueError(f"alpha 要 > 0，拿到 {alpha}")
     if chunk_size < 1:
         raise ValueError(f"chunk_size 要 ≥ 1，拿到 {chunk_size}")
-    if extra_steps < 0:
+    if v_th is None and extra_steps is not None:
+        raise ValueError(f"不 fire 的層不用多掃，extra_steps 要是 None，拿到 {extra_steps}")
+    if v_th is not None and extra_steps is None:
+        raise ValueError("會 fire 的層要給多掃次數 extra_steps")
+    if extra_steps is not None and extra_steps < 0:
         raise ValueError(f"extra_steps 要 ≥ 0，拿到 {extra_steps}")
     if trace and chunk_size != 1:
         raise ValueError(f"記軌跡時 chunk_size 要是 1：一步吃好幾欄時，中間每欄之後的 V 沒有算出來；"

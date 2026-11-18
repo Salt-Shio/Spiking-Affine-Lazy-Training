@@ -10,7 +10,7 @@
 1. 浮點版：基準例子、chunk_size 4、記軌跡。
 2. 整數版：基準例子、記軌跡。
 3. 接在上一層後面：conv 的輸出事件流餵給 fc，增益乘進權重、梯度傳回 conv 的權重。
-4. 檢查：權重形狀、量化參數跟層對不上、輸入型別。
+4. 檢查：權重形狀、量化參數跟層對不上、輸出 spike 數的容量跟會不會 fire 對不上、輸入型別。
 5. JAX：jit、vmap 一批跟一筆一筆一樣。
 """
 import jax
@@ -54,9 +54,9 @@ def _params(v_th=(5,), weight_codes=((6, 2, 3, 8),)):
                              v_th=None if v_th is None else np.asarray(v_th, dtype=np.int32))
 
 
-def _int(layer=None, params=None, events=None, *, trace=False):
+def _int(layer=None, params=None, events=None, *, trace=False, out_spikes=6):
     return int_forward(_conv() if layer is None else layer, _params() if params is None else params,
-                       _events() if events is None else events, queue_columns=4, out_spikes=6, trace=trace)
+                       _events() if events is None else events, queue_columns=4, out_spikes=out_spikes, trace=trace)
 
 
 def _ints(values) -> list:
@@ -103,10 +103,12 @@ def test_float_trace():
 
 
 def test_float_layer_without_fire():
-    """不 fire 的層：沒有輸出事件，多掃次數的需求是 0；列 0 的 V：0.6 → 0.6 × 0.25 + 0.8 = 0.95 → 補的那欄 0.475。"""
-    output = _float(layer=_conv(fires=False))
-    assert int(output.out_events.n_real_events) == 0
-    assert int(output.demand.extra_steps) == 0
+    """不 fire 的層：輸出 spike 數、多掃次數的容量都給 None，不交輸出事件流，需求量的這兩項也是 None。
+    列 0 的 V：0.6 → 0.6 × 0.25 + 0.8 = 0.95 → 補的那欄 0.475。"""
+    output = _float(layer=_conv(fires=False), out_spikes=None, extra_steps=None)
+    assert output.out_events is None
+    assert output.demand.out_spikes is None and output.demand.extra_steps is None
+    assert int(output.demand.queue_columns) == 3
     np.testing.assert_allclose(output.result.v_final[0], 0.475, atol=1e-6)
 
 
@@ -122,6 +124,14 @@ def test_int_example():
     assert output.demand.extra_steps is None
 
 
+def test_int_layer_without_fire():
+    """不 fire 的層：列 0 的暫存器 6 → (4 × 6 + 8) >> 4 = 2，+ 8 = 10 → 補的那欄 (8 × 10 + 8) >> 4 = 5。"""
+    output = _int(layer=_conv(fires=False), params=_params(v_th=None), out_spikes=None)
+    assert output.out_events is None
+    assert output.demand.out_spikes is None and output.demand.extra_steps is None
+    assert int(output.result.v_final[0]) == 5
+
+
 def test_int_trace():
     output = _int(trace=True)
     assert _ints(output.step_times) == [[1, 3, 0, 0], [3, 0, 0, 0], [3, 0, 0, 0], [3, 4, 0, 0]]
@@ -135,8 +145,8 @@ def _fc_after_conv(conv_weights, fc_weights):
     """conv（基準例子）→ fc（2 顆、不 fire、tau 2）。fc 收 conv 的輸出事件流。"""
     fc = FCConfig(neurons=2, tau=2.0, fires=False, init_k=1.0).build(_conv().output_shape)
     conv_output = _float(weights=conv_weights)
-    return float_forward(fc, fc_weights, conv_output.out_events, queue_columns=None, out_spikes=4,
-                         extra_steps=0, chunk_size=1)
+    return float_forward(fc, fc_weights, conv_output.out_events, queue_columns=None, out_spikes=None,
+                         extra_steps=None, chunk_size=1)
 
 
 def test_fc_after_conv():
@@ -146,6 +156,7 @@ def test_fc_after_conv():
     output = _fc_after_conv(jnp.asarray(WEIGHTS), fc_weights)
     np.testing.assert_allclose(output.result.v_final, [3.625, 0.3125], atol=1e-6)
     assert output.demand.queue_columns is None
+    assert output.out_events is None
 
 
 def test_gradient_reaches_previous_layer():
@@ -177,7 +188,24 @@ def test_firing_layer_needs_threshold():
 
 def test_layer_without_fire_takes_no_threshold():
     with pytest.raises(ValueError, match="這層不 fire，量化參數卻有門檻"):
-        _int(layer=_conv(fires=False))
+        _int(layer=_conv(fires=False), out_spikes=None)
+
+
+def test_firing_layer_needs_out_spikes():
+    with pytest.raises(ValueError, match="會 fire 的層要給輸出 spike 數的容量 out_spikes"):
+        _float(out_spikes=None)
+    with pytest.raises(ValueError, match="會 fire 的層要給輸出 spike 數的容量 out_spikes"):
+        _int(out_spikes=None)
+
+
+def test_layer_without_fire_takes_no_out_spikes():
+    """不 fire 的層沒有輸出事件流，給了 out_spikes 就報錯；多掃次數由掃描檢查。"""
+    with pytest.raises(ValueError, match="不 fire 的層沒有輸出事件流，out_spikes 要是 None，拿到 6"):
+        _float(layer=_conv(fires=False), extra_steps=None)
+    with pytest.raises(ValueError, match="不 fire 的層沒有輸出事件流，out_spikes 要是 None，拿到 6"):
+        _int(layer=_conv(fires=False), params=_params(v_th=None))
+    with pytest.raises(ValueError, match="不 fire 的層不用多掃，extra_steps 要是 None"):
+        _float(layer=_conv(fires=False), out_spikes=None, extra_steps=0)
 
 
 def test_int_needs_quant_params():
