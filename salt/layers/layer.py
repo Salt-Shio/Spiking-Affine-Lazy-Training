@@ -46,9 +46,10 @@ class Layer(Protocol):
         """權重表形狀 (channel 數, 權重位置數)。"""
         ...
 
-    def build_queue(self, events: InputEvents | EventStream, queue_columns: int | None
+    def build_queue(self, events: InputEvents | EventStream, queue_columns: int
                     ) -> tuple[ScanQueue, jax.Array | None]:
-        """一筆樣本的輸入事件排成表，回傳 (表, 佇列要幾欄)。沒有佇列容量的層第二個是 None。"""
+        """一筆樣本的輸入事件排成表，回傳 (表, 佇列要幾欄)。
+        佇列長度由輸入決定、用不到佇列容量的層（fc）不讀 queue_columns，第二個是 None。"""
         ...
 
 

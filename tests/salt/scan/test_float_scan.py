@@ -47,8 +47,8 @@ def _scan(queue, weights, gains=None, *, tau=4.0, v_th=1.0, alpha=2.0, chunk_siz
 
 
 def _scan_without_fire(queue, weights, gains=None, **settings):
-    """不 fire 的層：v_th、alpha、多掃次數都是 None。"""
-    return _scan(queue, weights, gains, v_th=None, alpha=None, extra_steps=None, **settings)
+    """不 fire 的層：v_th、alpha 是 None。多掃次數不讀，照樣給一個數（預設 5）。"""
+    return _scan(queue, weights, gains, v_th=None, alpha=None, **{"extra_steps": 5, **settings})
 
 
 def _random_case(seed: int, n_channels=4, n_rows=3, n_columns=40, n_positions=9):
@@ -140,9 +140,11 @@ def test_gains_taken_by_event_index():
 
 
 def test_layer_without_fire():
-    """基準例子不 fire：V = 1.05 × 0.75³ + 0.9 = 1.34296875。不用多掃，多掃次數的需求是 None。"""
+    """基準例子不 fire：V = 1.05 × 0.75³ + 0.9 = 1.34296875。不 fire 就不會提早結束，不讀多掃次數：
+    給了 5 次也只掃 ⌈3 ÷ 2⌉ = 2 步；多掃次數的需求是 None。"""
     result = _scan_without_fire(_row_queue(BASE_DELTA_T), BASE_WEIGHTS, chunk_size=2)
     np.testing.assert_allclose(np.asarray(result.v_final), [1.05 * DECAY ** 3 + 0.9], rtol=1e-6)
+    assert result.fired.shape == (1, 2)
     assert not np.asarray(result.fired).any()
     assert not np.asarray(result.spike_strength).any()
     assert not np.asarray(result.step_strength).any()
@@ -312,12 +314,9 @@ def test_trace_does_not_change_results():
     (dict(tau=0.5), "tau 要 ≥ 1"),
     (dict(v_th=None), "v_th、alpha 要一起給"),
     (dict(alpha=None), "v_th、alpha 要一起給"),
-    (dict(v_th=None, alpha=None, extra_steps=0), "不 fire 的層不用多掃，extra_steps 要是 None"),
-    (dict(extra_steps=None), "會 fire 的層要給多掃次數 extra_steps"),
     (dict(v_th=0.0), "v_th 要 > 0"),
     (dict(alpha=-1.0), "alpha 要 > 0"),
     (dict(chunk_size=0), "chunk_size 要 ≥ 1"),
-    (dict(extra_steps=-1), "extra_steps 要 ≥ 0"),
     (dict(chunk_size=2, trace=True), "記軌跡時 chunk_size 要是 1"),
 ])
 def test_bad_settings_rejected(settings, message):

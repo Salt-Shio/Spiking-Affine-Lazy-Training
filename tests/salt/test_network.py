@@ -7,8 +7,9 @@ conv 會 fire 時，浮點版（權重 0.6、0.2、0.3、0.8）、整數版（�
 2. 初始權重。
 3. 浮點版：conv 接 fc 的手算例子、跟一層一層呼叫一樣、頻率與群體解碼、記軌跡、梯度傳回 conv。
 4. 整數版：conv 接 fc 的手算例子（暫存器值換回物理尺度）、conv 當最後一層時縮放倍率照 channel 排、頻率解碼。
-5. 檢查：層名對不上、容量型別、容量跟層對不上、chunk_sizes、輸入不是一批、某一層出錯時錯誤附上層名。
-6. JAX：jit、網路當固定參數時同一個網路只編譯一次、一批跟一筆一筆一樣。
+5. 檢查：層名對不上、容量的型別跟範圍、chunk_sizes、輸入不是一批、某一層出錯時錯誤附上層名、整數版不讀多掃次數。
+   hashable_chunk_sizes：chunk_sizes 換成能 hash 的 tuple，照傳進來的順序，None 照樣是 None。
+6. JAX：jit、網路當固定參數時同一個網路只編譯一次、容量 dict 直接傳進 jit、一批跟一筆一筆一樣。
 """
 from functools import partial
 
@@ -22,17 +23,15 @@ from salt.events import make_input_events
 from salt.layers import forward as layer_forward
 from salt.layers.conv import ConvConfig
 from salt.layers.fc import FCConfig
-from salt.network import LayerCapacity, Network
+from salt.network import LayerCapacity, Network, hashable_chunk_sizes
 from salt.quant_params import FixedRegister, QuantSpec, make_quant_params
 
 INPUT_SHAPE = (1, 3, 3)
 CONV_WEIGHTS = [[0.6, 0.2, 0.3, 0.8]]
 FC_WEIGHTS = [[1.0, 0.0, 0.0, 2.0], [0.5, 0.0, 0.0, 0.0]]
-CONV_CAPACITY = LayerCapacity(queue_columns=4, out_spikes=6, extra_steps=0)
-CONV_INT_CAPACITY = LayerCapacity(queue_columns=4, out_spikes=6, extra_steps=None)      # 整數版沒有多掃次數
-FC_CAPACITY = LayerCapacity(queue_columns=None, out_spikes=None, extra_steps=None)   # fc1 不 fire：三項都沒有
+CONV_CAPACITY = LayerCapacity(queue_columns=4, out_spikes=6, extra_steps=0)   # 整數版不讀多掃次數
+FC_CAPACITY = LayerCapacity(queue_columns=1, out_spikes=1, extra_steps=0)     # fc1 不 fire、沒有佇列容量：三項都不讀
 CAPACITIES = {"conv1": CONV_CAPACITY, "fc1": FC_CAPACITY}
-INT_CAPACITIES = {"conv1": CONV_INT_CAPACITY, "fc1": FC_CAPACITY}
 CHUNK_SIZES = {"conv1": 1, "fc1": 1}
 
 
@@ -256,8 +255,8 @@ def test_float_same_as_layer_by_layer():
     for i in range(2):
         conv = layer_forward.float_forward(network.layers[0], weights["conv1"], _one(batch, i), queue_columns=4,
                                            out_spikes=6, extra_steps=0, chunk_size=1)
-        fc = layer_forward.float_forward(network.layers[1], weights["fc1"], conv.out_events, queue_columns=None,
-                                         out_spikes=None, extra_steps=None, chunk_size=1)
+        fc = layer_forward.float_forward(network.layers[1], weights["fc1"], conv.out_events, queue_columns=1,
+                                         out_spikes=1, extra_steps=0, chunk_size=1)
         for field in ("times", "sources", "gains", "n_real_events"):
             np.testing.assert_allclose(np.asarray(getattr(output.layers["conv1"].out_events, field))[i],
                                        np.asarray(getattr(conv.out_events, field)), atol=1e-6)
@@ -316,7 +315,7 @@ def _int(network=None, params=None, events=None, *, capacities=None, trace=False
         params = {"conv1": _conv_params(),
                   "fc1": _params([[1, 0, 0, 2], [3, 0, 0, 0]], scales=[0.25, 0.1], f_V=1, bits=10)}
     return (network or _conv_fc()).int_forward(params, _events() if events is None else events,
-                                               capacities=INT_CAPACITIES if capacities is None else capacities,
+                                               capacities=CAPACITIES if capacities is None else capacities,
                                                trace=trace)
 
 
@@ -344,7 +343,7 @@ def test_int_scales_follow_channel():
     換回物理尺度：× 0.5 × 縮放倍率，channel 0 是 0.5、channel 1 是 0.25。"""
     network = Network(INPUT_SHAPE, [_conv(channels=2, fires=False)], MembraneRegression())
     params = {"conv1": _params([[6, 2, 3, 8], [1, 1, 1, 1]], scales=[0.5, 0.25], f_V=1, bits=10)}
-    capacity = LayerCapacity(queue_columns=4, out_spikes=None, extra_steps=None)   # 不 fire 的 conv 只有佇列容量
+    capacity = LayerCapacity(queue_columns=4, out_spikes=1, extra_steps=0)   # 不 fire 的 conv 只讀佇列容量
     output = _int(network, params, capacities={"conv1": capacity})
     assert _ints(output.layers["conv1"].result.v_final) == [[10, 3, 2, 22, 2, 1, 1, 3]]
     np.testing.assert_allclose(output.scores, [[2.5, 0.75, 0.5, 5.5, 0.25, 0.125, 0.125, 0.375]], atol=1e-6)
@@ -353,7 +352,7 @@ def test_int_scales_follow_channel():
 
 def test_int_rate():
     """整數版沒有 fire 強度，頻率解碼用 fire 次數 [2, 0, 0, 2]。"""
-    output = _int(_conv_only(Rate()), {"conv1": _conv_params()}, capacities={"conv1": CONV_INT_CAPACITY})
+    output = _int(_conv_only(Rate()), {"conv1": _conv_params()}, capacities={"conv1": CONV_CAPACITY})
     np.testing.assert_allclose(output.scores, [[2, 0, 0, 2]])
 
 
@@ -389,15 +388,12 @@ def test_capacity_type():
         _float(capacities={"conv1": CONV_CAPACITY, "fc1": {"out_spikes": 4}})
 
 
-def test_layer_capacity_items_can_be_none():
-    LayerCapacity(queue_columns=None, out_spikes=None, extra_steps=None)
-
-
 @pytest.mark.parametrize("fields, error, message", [
     (dict(queue_columns=0, out_spikes=4, extra_steps=0), ValueError, "queue_columns 要 ≥ 1"),
-    (dict(queue_columns=None, out_spikes=0, extra_steps=0), ValueError, "out_spikes 要 ≥ 1"),
-    (dict(queue_columns=None, out_spikes=4, extra_steps=-1), ValueError, "extra_steps 要 ≥ 0"),
-    (dict(queue_columns=None, out_spikes=True, extra_steps=0), TypeError, "out_spikes 要是 int"),
+    (dict(queue_columns=4, out_spikes=0, extra_steps=0), ValueError, "out_spikes 要 ≥ 1"),
+    (dict(queue_columns=4, out_spikes=4, extra_steps=-1), ValueError, "extra_steps 要 ≥ 0"),
+    (dict(queue_columns=4, out_spikes=True, extra_steps=0), TypeError, "out_spikes 要是 int"),
+    (dict(queue_columns=None, out_spikes=4, extra_steps=0), TypeError, "queue_columns 要是 int"),   # 每層一律三個數
 ])
 def test_layer_capacity_fields(fields, error, message):
     with pytest.raises(error, match=message):
@@ -431,27 +427,32 @@ def test_events_type():
         _float(events=_events().times)
 
 
-@pytest.mark.parametrize("capacities, weights, message, layer", [
-    ({"conv1": LayerCapacity(None, 6, 0), "fc1": FC_CAPACITY}, None, "conv 層要給佇列容量", "conv1"),
-    (None, {"conv1": jnp.asarray(CONV_WEIGHTS), "fc1": jnp.zeros((2, 3))}, "weights 的形狀要是", "fc1"),
-    ({"conv1": CONV_INT_CAPACITY, "fc1": FC_CAPACITY}, None, "會 fire 的層要給多掃次數 extra_steps", "conv1"),
-    ({"conv1": CONV_CAPACITY, "fc1": LayerCapacity(None, 4, None)}, None, "不 fire 的層沒有輸出事件流，out_spikes 要是 None",
-     "fc1"),
-    ({"conv1": CONV_CAPACITY, "fc1": LayerCapacity(None, None, 0)}, None, "不 fire 的層不用多掃，extra_steps 要是 None",
-     "fc1"),
-])
-def test_layer_error_names_layer(capacities, weights, message, layer):
+def test_layer_error_names_layer():
     """層的錯誤訊息只講欄位，網路在錯誤附上是哪一層。"""
-    with pytest.raises(ValueError, match=message) as error:
-        _float(capacities=capacities, weights=weights)
-    assert f"出錯的層：{layer}" in error.value.__notes__   # 穿過 vmap 時 JAX 另外附一則自己的說明
+    with pytest.raises(ValueError, match="weights 的形狀要是") as error:
+        _float(weights={"conv1": jnp.asarray(CONV_WEIGHTS), "fc1": jnp.zeros((2, 3))})
+    assert "出錯的層：fc1" in error.value.__notes__   # 穿過 vmap 時 JAX 另外附一則自己的說明
 
 
-def test_int_rejects_extra_steps():
-    """整數版一欄一步，容量給了多掃次數就報錯，免得以為設了有作用。"""
-    with pytest.raises(ValueError, match="整數版一欄一步、沒有多掃次數，extra_steps 要是 None，拿到 0") as error:
-        _int(capacities=CAPACITIES)
-    assert "出錯的層：conv1" in error.value.__notes__
+def test_int_ignores_extra_steps():
+    """整數版一欄一步，不讀多掃次數：給 0、給 7 結果一樣。"""
+    more = {"conv1": LayerCapacity(queue_columns=4, out_spikes=6, extra_steps=7), "fc1": FC_CAPACITY}
+    np.testing.assert_array_equal(_int(capacities=more).scores, _int().scores)
+
+
+def test_hashable_chunk_sizes():
+    """換成 (層名, 值) 的 tuple、照傳進來的順序，能 hash；轉回 dict 跟原本一樣。None 照樣是 None。"""
+    chunk_sizes = {"conv1": 4, "fc1": 1024}
+    key = hashable_chunk_sizes(chunk_sizes)
+    assert key == (("conv1", 4), ("fc1", 1024))
+    assert hash(key) == hash((("conv1", 4), ("fc1", 1024)))
+    assert dict(key) == chunk_sizes
+    assert hashable_chunk_sizes(None) is None
+
+
+def test_hashable_chunk_sizes_type():
+    with pytest.raises(TypeError, match="chunk_sizes 要是「層名 → 值」的 dict，拿到 list"):
+        hashable_chunk_sizes([4, 1024])
 
 
 # ---------- 6. JAX ----------
@@ -477,11 +478,30 @@ def test_network_as_static_argument_compiles_once():
     assert len(traces) == 1
 
 
+def test_capacities_as_jit_argument():
+    """容量的欄位是 static：「層名 → LayerCapacity」的 dict 直接當一般參數傳進 jit，
+    內容一樣的另一個 dict 沿用同一份編譯結果，conv1 的佇列欄數換成 5 才重新編譯。"""
+    network = _conv_fc()
+    traces = []
+
+    @jax.jit
+    def run(weights, events, capacities):
+        traces.append(capacities["conv1"].queue_columns)
+        return network.float_forward(weights, events, capacities=capacities, chunk_sizes=CHUNK_SIZES).scores
+
+    larger = {"conv1": LayerCapacity(queue_columns=5, out_spikes=6, extra_steps=0), "fc1": FC_CAPACITY}
+    first = run(_weights(), _batch(), CAPACITIES)
+    run(_weights(), _batch(), dict(CAPACITIES))
+    second = run(_weights(), _batch(), larger)
+    assert traces == [4, 5]
+    np.testing.assert_array_equal(first, second)   # 兩組都放得下，結果一樣
+
+
 def test_int_jit_batch_same_as_one_by_one():
     """量化參數整個傳進編譯過的函式；一批 2 筆跟各自當筆數 1 的一批跑一樣。"""
     network = _conv_fc()
     params = {"conv1": _conv_params(), "fc1": _params([[1, 0, 0, 2], [3, 0, 0, 0]], scales=[0.25, 0.1], f_V=1, bits=10)}
-    run = jax.jit(lambda params, events: network.int_forward(params, events, capacities=INT_CAPACITIES))
+    run = jax.jit(lambda params, events: network.int_forward(params, events, capacities=CAPACITIES))
     batch = _batch()
     batched = run(params, batch)
     for i in range(2):

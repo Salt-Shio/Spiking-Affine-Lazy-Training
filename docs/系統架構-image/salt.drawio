@@ -12,13 +12,13 @@
         <mxCell id="g_run" value="跑資料" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontSize=13;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="40" y="60" width="560" height="170" as="geometry"/>
         </mxCell>
-        <mxCell id="batch" value="&lt;b&gt;整批跑&lt;/b&gt;&lt;br&gt;自己分批，回傳每筆結果&lt;br&gt;val、eval、量測寬度都用它" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="batch" value="&lt;b&gt;整批跑&lt;/b&gt;&lt;br&gt;自己分批，&lt;br&gt;交回每一批算出的數&lt;br&gt;val、eval、量測寬度都用它" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="55" y="100" width="170" height="115" as="geometry"/>
         </mxCell>
         <mxCell id="trainer" value="&lt;b&gt;訓練包裝&lt;/b&gt;&lt;br&gt;包開發者寫的 train step&lt;br&gt;負責編譯" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="235" y="100" width="170" height="115" as="geometry"/>
         </mxCell>
-        <mxCell id="cap" value="&lt;b&gt;容量處理&lt;/b&gt;&lt;br&gt;需求量超過容量&lt;br&gt;→ 放大 → 重新編譯&lt;br&gt;→ 重跑這一批" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="cap" value="&lt;b&gt;容量處理&lt;/b&gt;&lt;br&gt;需求量超過容量&lt;br&gt;→ 放大 → 重新編譯&lt;br&gt;→ 重跑這一批&lt;br&gt;epoch 結束時縮小" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="415" y="100" width="170" height="115" as="geometry"/>
         </mxCell>
 

@@ -1,0 +1,156 @@
+<mxfile host="drawio">
+  <diagram id="run" name="run 塊">
+    <mxGraphModel dx="1600" dy="820" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 靠誰 -->
+        <mxCell id="ex_network" value="&lt;b&gt;network 塊&lt;/b&gt;&lt;br&gt;Network、LayerCapacity、&lt;br&gt;NetworkOutput、&lt;br&gt;hashable_chunk_sizes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="55" width="190" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_events" value="&lt;b&gt;events 塊&lt;/b&gt;&lt;br&gt;InputEvents" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="170" width="190" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_checks" value="&lt;b&gt;checks 塊&lt;/b&gt;&lt;br&gt;check_int" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="250" width="190" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_layers" value="&lt;b&gt;layers 塊&lt;/b&gt;&lt;br&gt;LayerDemand" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="360" width="190" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_trainstep" value="&lt;b&gt;train step&lt;/b&gt;&lt;br&gt;（example 寫的）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="630" width="190" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_block" value="run 塊（salt/run/capacity.py、batches.py、training.py，用 jax、numpy）" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="20" width="1020" height="780" as="geometry"/>
+        </mxCell>
+
+        <!-- batches.py -->
+        <mxCell id="g_batches" value="batches.py：整批跑" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="60" width="980" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_batch" value="&lt;b&gt;_float_batch、_int_batch&lt;/b&gt;&lt;br&gt;forward、呼叫的人的計算、&lt;br&gt;需求量一起編譯" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="280" y="100" width="260" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_runbatches" value="&lt;b&gt;float_run_batches、&lt;br&gt;int_run_batches&lt;/b&gt;&lt;br&gt;全部樣本分批跑，&lt;br&gt;交回每一批算出的數" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="960" y="95" width="260" height="115" as="geometry"/>
+        </mxCell>
+
+        <!-- capacity.py -->
+        <mxCell id="g_capacity" value="capacity.py：容量處理" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="260" width="980" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_maxdemands" value="&lt;b&gt;max_demands&lt;/b&gt;&lt;br&gt;一批最大的需求量" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="280" y="380" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="g_handler" value="CapacityHandler：每層目前的容量" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;verticalAlign=top;align=left;spacingLeft=10;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="290" width="705" height="255" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_build" value="&lt;b&gt;建立&lt;/b&gt;&lt;br&gt;起始 (1, 1, 0)，&lt;br&gt;或續練帶回的容量" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="330" width="170" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_capacities" value="&lt;b&gt;capacities&lt;/b&gt;&lt;br&gt;目前的容量" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="730" y="330" width="170" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_status" value="&lt;b&gt;status&lt;/b&gt;&lt;br&gt;唯讀查詢" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="410" width="170" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_endepoch" value="&lt;b&gt;end_epoch&lt;/b&gt;&lt;br&gt;epoch 結束時縮小" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="730" y="410" width="170" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_rununtil" value="&lt;b&gt;run_until_fits&lt;/b&gt;&lt;br&gt;放不下就放大、重跑" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="960" y="330" width="245" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_update" value="&lt;b&gt;update&lt;/b&gt;&lt;br&gt;比需求量、放大" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="430" width="165" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- training.py -->
+        <mxCell id="g_training" value="training.py：訓練包裝" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="590" width="980" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_trainbatch" value="&lt;b&gt;_train_batch&lt;/b&gt;&lt;br&gt;交 train step 綁好容量的 forward，&lt;br&gt;從它交回的輸出取需求量，&lt;br&gt;一起編譯" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="280" y="630" width="340" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_runtrain" value="&lt;b&gt;run_train_step&lt;/b&gt;&lt;br&gt;跑一批訓練，交回新權重、&lt;br&gt;optimizer 狀態、metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="960" y="625" width="260" height="110" as="geometry"/>
+        </mxCell>
+
+        <!-- 誰用 -->
+        <mxCell id="ex_batchusers" value="&lt;b&gt;val、eval、&lt;br&gt;量暫存器寬度、notebook&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="95" width="210" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_log" value="&lt;b&gt;log&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="290" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_epochloop" value="&lt;b&gt;epoch 迴圈&lt;/b&gt;&lt;br&gt;（train）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="380" width="210" height="355" as="geometry"/>
+        </mxCell>
+
+        <!-- 靠誰 → 塊 -->
+        <mxCell id="e_network" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.1058;" edge="1" parent="1" source="ex_network" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_events" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.2276;" edge="1" parent="1" source="ex_events" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_checks" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.3301;" edge="1" parent="1" source="ex_checks" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_layers" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.4712;" edge="1" parent="1" source="ex_layers" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 塊裡：batches.py -->
+        <mxCell id="e_batch_runbatches" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.3478;" edge="1" parent="1" source="f_batch" target="f_runbatches">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 塊裡：capacity.py 給另外兩個 -->
+        <mxCell id="e_maxdemands_batch" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.8636;exitY=0;entryX=0.7308;entryY=1;" edge="1" parent="1" source="f_maxdemands" target="f_batch">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_maxdemands_trainbatch" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.8636;exitY=1;entryX=0.5588;entryY=0;" edge="1" parent="1" source="f_maxdemands" target="f_trainbatch">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_rununtil_runbatches" value="每一批" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5306;exitY=0;entryX=0.5;entryY=1;fontSize=11;labelBackgroundColor=#fff2cc;" edge="1" parent="1" source="f_rununtil" target="f_runbatches">
+          <mxGeometry x="0.2" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_rununtil_runtrain" value="每一批" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.1224;exitY=1;entryX=0.1154;entryY=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_rununtil" target="f_runtrain">
+          <mxGeometry x="-0.4" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_update_rununtil" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=0;entryX=0.6633;entryY=1;" edge="1" parent="1" source="f_update" target="f_rununtil">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 塊裡：training.py -->
+        <mxCell id="e_trainbatch_runtrain" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.75;entryX=0;entryY=0.7273;" edge="1" parent="1" source="f_trainbatch" target="f_runtrain">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- train step：執行時跟 _train_batch 交換 -->
+        <mxCell id="e_forward_trainstep" value="forward" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=0;exitY=0.25;entryX=1;entryY=0.25;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_trainbatch" target="ex_trainstep">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_trainstep_result" value="交回 4 樣" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.75;entryX=0;entryY=0.75;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ex_trainstep" target="f_trainbatch">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 塊 → 誰用 -->
+        <mxCell id="e_runbatches_users" value="呼叫，交回每一批" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.3913;entryX=0;entryY=0.3913;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_runbatches" target="ex_batchusers">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_handler_log" value="放大、縮小" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.1078;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="g_handler" target="ex_log">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_handler_epochloop" value="建立、end_epoch、&lt;br&gt;capacities、status" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.7059;entryX=0;entryY=0.2535;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="g_handler" target="ex_epochloop">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_runtrain_epochloop" value="每批呼叫" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.8451;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_runtrain" target="ex_epochloop">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

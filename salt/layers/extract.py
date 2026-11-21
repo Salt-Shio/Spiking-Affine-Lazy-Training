@@ -7,7 +7,6 @@ fire 的那一格知道是第幾欄，用表上這一欄的事件編號找到觸
 import jax
 import jax.numpy as jnp
 
-from salt.checks import check_int
 from salt.events import EventStream
 from salt.scan.scan_queue import ScanQueue, per_neuron
 
@@ -20,11 +19,10 @@ def extract_spikes(queue: ScanQueue, fired: jax.Array, fire_column: jax.Array, s
     fired、fire_column: (神經元數, 步數)，掃描結果的有沒有 fire、fire 的是第幾欄。
     spike_gains: (神經元數, 步數) 每個 spike 的增益：浮點版是 fire 那筆自己的強度，整數版傳全 1。
     event_times: (輸入事件流長度,) 這層輸入事件的時間。
-    out_spikes: 輸出事件流的容量，≥ 1。
+    out_spikes: 輸出事件流的容量，≥ 1（LayerCapacity 建立時檢查）。
     fire 了幾次是 int32 純量，就是輸出 spike 數的需求量。超過 out_spikes 時事件流只裝得下 out_spikes 筆、
     而且不是最早的那幾筆，這次的結果不能用，要放大容量重跑。
     """
-    check_int("out_spikes", out_spikes, 1)
     n_fired = jnp.sum(fired, dtype=jnp.int32)
     neuron, step = jnp.nonzero(fired, size=out_spikes, fill_value=0)
     is_real = jnp.arange(out_spikes) < n_fired

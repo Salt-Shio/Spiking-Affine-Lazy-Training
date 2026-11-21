@@ -28,27 +28,28 @@ _LAYER_TYPE_NAMES = {config_type: type_name for type_name, config_type in LAYER_
 _DECODER_TYPE_NAMES = {decoder_type: type_name for type_name, decoder_type in DECODER_TYPES.items()}
 
 
+@jax.tree_util.register_dataclass
 @dataclass(frozen=True)
 class LayerCapacity:
     """一層的容量，欄位跟需求量 LayerDemand 同名、同單位。由跑資料記著，forward 時傳進來。
 
-    這層沒有的那一項是 None：
-    - queue_columns：只有 conv 有，fc 是 None。
-    - out_spikes：只有會 fire 的層有，不 fire 的層沒有輸出事件流，是 None。
-    - extra_steps：只有浮點版、會 fire 的層有；整數版一欄一步、不 fire 的層不用多掃，是 None。
-    建立時檢查每個欄位的型別跟範圍；這層該不該有某一項，forward 時由層、掃描檢查。
+    每層一律三項，用不到的那一項不讀：
+    - queue_columns：fc 不讀，佇列長度就是輸入事件流的長度。
+    - out_spikes：不 fire 的層不讀，它不抽輸出。
+    - extra_steps：不 fire 的層不讀（不會提早結束），整數版也不讀（一欄一步）。
+    建立時檢查每個欄位的型別跟範圍，用到容量的程式不再各自檢查。下限 1、1、0 就是各項最小的合法值：
+    conv 每列至少有補的那一欄、事件流至少 1 格、不 fire 或 chunk_size 1 時不用多掃。
+    三欄都是 jit 的固定參數（static）：容量決定陣列多大，「層名 → LayerCapacity」的 dict 直接當一般參數
+    傳進編譯過的函式，同一組容量沿用同一份編譯結果，換一組就重新編譯。
     """
-    queue_columns: int | None   # 佇列容量（每列幾欄），≥ 1
-    out_spikes: int | None      # 輸出 spike 數的容量，≥ 1
-    extra_steps: int | None     # 多掃次數，≥ 0
+    queue_columns: int = field(metadata=dict(static=True))   # 佇列容量（每列幾欄），≥ 1
+    out_spikes: int = field(metadata=dict(static=True))      # 輸出 spike 數的容量，≥ 1
+    extra_steps: int = field(metadata=dict(static=True))     # 多掃次數，≥ 0
 
     def __post_init__(self):
-        if self.queue_columns is not None:
-            check_int("queue_columns", self.queue_columns, 1)
-        if self.out_spikes is not None:
-            check_int("out_spikes", self.out_spikes, 1)
-        if self.extra_steps is not None:
-            check_int("extra_steps", self.extra_steps, 0)
+        check_int("queue_columns", self.queue_columns, 1)
+        check_int("out_spikes", self.out_spikes, 1)
+        check_int("extra_steps", self.extra_steps, 0)
 
 
 @jax.tree_util.register_dataclass
@@ -141,11 +142,11 @@ class Network:
 
         weights: 層名 → 浮點權重表 (channel 數, 權重位置數)。
         events: 一批輸入事件，時間、來源編號是 (筆數, 長度)；只跑一筆就給筆數 1 的一批。
-        capacities: 層名 → 這層的容量（哪幾項要給見 LayerCapacity）。
+        capacities: 層名 → 這層的容量（每層一律三項，用不到的不讀，見 LayerCapacity）。
         chunk_sizes: 層名 → 一步最多拿幾欄，≥ 1。記軌跡時可以給 None，一律 1；給了不是 1 的值報錯。
         trace: True 時每層多交每一步的 V、時間、是不是真事件。
         交給解碼的是最後一層每顆神經元最後的 V、每一步強度加總的總和。
-        層名對不上、輸入不是一批時 raise ValueError；容量、權重形狀不合時由那一層報錯，錯誤附上層名。
+        層名對不上、輸入不是一批時 raise ValueError；權重形狀不合時由那一層報錯，錯誤附上層名。
         """
         self._check_layer_keys("weights", weights)
         self._check_capacities(capacities)
@@ -172,7 +173,7 @@ class Network:
         """整數版：一批樣本照 FPGA 的暫存器跑過每一層，最後解碼。所有樣本共用同一份量化參數。
 
         params: 層名 → 這層的量化參數。
-        events、capacities: 同 float_forward；整數版一欄一步，容量的 extra_steps 要是 None。
+        events、capacities: 同 float_forward；整數版一欄一步，不讀容量的 extra_steps。
         trace: True 時每層多交每一步寫回之後的值、時間、是不是真事件。
         每層的掃描結果是暫存器值。交給解碼的最後的 V 先換回物理尺度：暫存器值 × 2^(−f_V) × 這顆神經元所在
         channel 的縮放倍率；每顆的縮放倍率可能不同，直接比暫存器會選錯類別。強度總和是 fire 次數。
@@ -185,8 +186,6 @@ class Network:
         def one_sample(params, sample):
             def run_layer(name, layer, stream):
                 capacity = capacities[name]
-                if capacity.extra_steps is not None:
-                    raise ValueError(f"整數版一欄一步、沒有多掃次數，extra_steps 要是 None，拿到 {capacity.extra_steps}")
                 return layer_forward.int_forward(layer, params[name], stream, queue_columns=capacity.queue_columns,
                                                  out_spikes=capacity.out_spikes, trace=trace)
 
@@ -237,6 +236,20 @@ class Network:
         for name in self.names:
             check_int(f"chunk_sizes[{name!r}]", chunk_sizes[name], 1)
         return chunk_sizes
+
+
+def hashable_chunk_sizes(chunk_sizes: Mapping[str, int] | None) -> tuple[tuple[str, int], ...] | None:
+    """chunk_sizes 換成能當 jit 固定參數的 (層名, 值) tuple，None 照樣是 None：固定參數要能 hash，dict 不行。
+
+    chunk_sizes 決定掃描的步數，編譯 float_forward 的人（整批跑、訓練包裝）要把它當固定參數；
+    編譯過的函式裡用 dict() 轉回來交給 float_forward。值跟層名對不對由 float_forward 檢查。
+    不是 dict 也不是 None 時 raise TypeError。
+    """
+    if chunk_sizes is None:
+        return None
+    if not isinstance(chunk_sizes, Mapping):
+        raise TypeError(f"chunk_sizes 要是「層名 → 值」的 dict，拿到 {type(chunk_sizes).__name__}")
+    return tuple(chunk_sizes.items())
 
 
 def _layer_names(configs: tuple[LayerConfig, ...]) -> tuple[str, ...]:

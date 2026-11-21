@@ -16,7 +16,7 @@
   - 列 2 沒有事件：真事件數 0，第 0 欄是補的那欄，跟 0 比是 5。
 1. 設定：conv 自己的欄位（兩種層都有的欄位在 test_layer.py）。
 2. 接上輸入形狀：輸出形狀、權重表形狀、接不上報錯。
-3. 建佇列：例子 A、B、放不下、空位事件、沒有事件、跟直接照感受野定義一筆一筆算的比、容量檢查。
+3. 建佇列：例子 A、B、放不下、空位事件、沒有事件、跟直接照感受野定義一筆一筆算的比。
 4. JAX：jit、vmap。
 """
 import jax
@@ -213,16 +213,6 @@ def test_matches_receptive_field_definition(kernel, stride, padding):
         delta_t.append(last_input_time - (row_times[-1] if row_times else 0))
         delta_t += [0] * (queue_columns - len(delta_t))
         assert _ints(queue.delta_t[r]) == delta_t
-
-
-@pytest.mark.parametrize("queue_columns, error, message", [
-    (None, ValueError, "conv 層要給佇列容量"),
-    (0, ValueError, "queue_columns 要 ≥ 1"),
-    (4.0, TypeError, "queue_columns 要是 int"),
-])
-def test_bad_queue_columns(queue_columns, error, message):
-    with pytest.raises(error, match=message):
-        _layer_a().build_queue(_events_a(), queue_columns)
 
 
 def test_batch_needs_vmap():

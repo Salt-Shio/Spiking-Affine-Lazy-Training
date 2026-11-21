@@ -75,18 +75,14 @@ class ConvLayer:
         """(輸出 channel 數, 輸入 channel 數 × kernel × kernel)。"""
         return (self.config.channels, self.input_shape[0] * self.config.kernel ** 2)
 
-    def build_queue(self, events: InputEvents | EventStream, queue_columns: int | None
+    def build_queue(self, events: InputEvents | EventStream, queue_columns: int
                     ) -> tuple[ScanQueue, jax.Array]:
         """一筆樣本的輸入事件排成表，回傳 (表, 佇列要幾欄)。
 
         events: 一筆樣本的輸入事件或事件流，來源編號是輸入形狀照列優先攤平。
         queue_columns: 佇列容量（每列幾欄），≥ 1。放不下的事件丟掉，表的 n_real 照實回報。
         佇列要幾欄 = 最擠的位置的真事件數 + 1（補的那欄），int32 純量；超過 queue_columns 時這張表被截掉了。
-        queue_columns 不合時 raise ValueError、TypeError。
         """
-        if queue_columns is None:
-            raise ValueError("conv 層要給佇列容量 queue_columns")
-        check_int("queue_columns", queue_columns, 1)
         times, sources, n_real_events = sample_event_arrays(events)
 
         rows, event_ids, positions = self._candidates(sources, n_real_events)

@@ -60,16 +60,13 @@ class FCLayer:
         """(輸出神經元數, 輸入數)：第 i 顆神經元收第 j 個輸入的權重在第 i 列、第 j 格。"""
         return (self.config.neurons, math.prod(self.input_shape))
 
-    def build_queue(self, events: InputEvents | EventStream, queue_columns: int | None
+    def build_queue(self, events: InputEvents | EventStream, queue_columns: int
                     ) -> tuple[ScanQueue, None]:
         """一筆樣本的輸入事件排成一列的表，回傳 (表, None)：fc 沒有佇列容量，不回報佇列要幾欄。
 
         events: 一筆樣本的輸入事件或事件流。
-        queue_columns: 要是 None，不是時 raise ValueError。
+        queue_columns: 不讀：整串輸入都進這一列，佇列長度就是輸入事件流的長度。
         """
-        if queue_columns is not None:
-            raise ValueError(f"fc 層沒有佇列容量，queue_columns 要是 None（佇列長度就是輸入事件流的長度），"
-                             f"拿到 {queue_columns}")
         times, sources, n_real_events = sample_event_arrays(events)
 
         length = times.shape[0]

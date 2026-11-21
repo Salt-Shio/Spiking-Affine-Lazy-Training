@@ -53,7 +53,7 @@ class FloatScanResult:
 
 
 def float_scan(queue: ScanQueue, weights: jax.Array, gains: jax.Array | None, *, tau: float,
-               v_th: float | None, alpha: float | None, chunk_size: int, extra_steps: int | None,
+               v_th: float | None, alpha: float | None, chunk_size: int, extra_steps: int,
                trace: bool = False) -> FloatScanResult:
     """一層的浮點掃描。
 
@@ -64,11 +64,11 @@ def float_scan(queue: ScanQueue, weights: jax.Array, gains: jax.Array | None, *,
     tau: 衰減的時間常數，≥ 1。
     v_th、alpha: 門檻、替代梯度的銳度，都 > 0；不 fire 的層兩個都是 None。
     chunk_size: 一步最多拿幾欄，≥ 1。
-    extra_steps: 多掃次數，≥ 0；不 fire 的層不用多掃，是 None。
+    extra_steps: 多掃次數，≥ 0（LayerCapacity 建立時檢查）；不 fire 的層不會提早結束、不用多掃，不讀它。
     trace: True 時多交每一步的 V，chunk_size 要是 1。
     tau 到 trace 都是 Python 數值，jit 時當固定參數。設定不合時 raise ValueError。
     """
-    _check_settings(tau, v_th, alpha, chunk_size, extra_steps, trace)
+    _check_settings(tau, v_th, alpha, chunk_size, trace)
     weights = jnp.asarray(weights, dtype=jnp.float32)
     if weights.ndim != 2:
         raise ValueError(f"weights 要是 (channel 數, 權重位置數)，拿到形狀 {weights.shape}")
@@ -109,7 +109,7 @@ def float_scan(queue: ScanQueue, weights: jax.Array, gains: jax.Array | None, *,
             outputs = outputs + (v_next,)
         return (v_next, pointer + consumed), outputs
 
-    n_steps = _steps_without_fire(n_columns, chunk_size) + (0 if extra_steps is None else extra_steps)
+    n_steps = _steps_without_fire(n_columns, chunk_size) + (0 if v_th is None else extra_steps)
     init = (jnp.zeros(n_neurons, dtype=jnp.float32), jnp.zeros(n_neurons, dtype=jnp.int32))
     (v_final, pointer_final), outputs = jax.lax.scan(step, init, None, length=n_steps)
     # scan 疊出來是 (步數, 神經元數)，轉成 (神經元數, 步數)
@@ -130,8 +130,7 @@ def float_scan(queue: ScanQueue, weights: jax.Array, gains: jax.Array | None, *,
                            v_steps=outputs[4] if trace else None)
 
 
-def _check_settings(tau: float, v_th: float | None, alpha: float | None, chunk_size: int,
-                    extra_steps: int | None, trace: bool) -> None:
+def _check_settings(tau: float, v_th: float | None, alpha: float | None, chunk_size: int, trace: bool) -> None:
     """float_scan 的設定檢查，不合時 raise ValueError。"""
     if tau < 1:
         raise ValueError(f"tau 要 ≥ 1（每 ms 衰減成 1 − 1/tau 倍），拿到 {tau}")
@@ -144,12 +143,6 @@ def _check_settings(tau: float, v_th: float | None, alpha: float | None, chunk_s
         raise ValueError(f"alpha 要 > 0，拿到 {alpha}")
     if chunk_size < 1:
         raise ValueError(f"chunk_size 要 ≥ 1，拿到 {chunk_size}")
-    if v_th is None and extra_steps is not None:
-        raise ValueError(f"不 fire 的層不用多掃，extra_steps 要是 None，拿到 {extra_steps}")
-    if v_th is not None and extra_steps is None:
-        raise ValueError("會 fire 的層要給多掃次數 extra_steps")
-    if extra_steps is not None and extra_steps < 0:
-        raise ValueError(f"extra_steps 要 ≥ 0，拿到 {extra_steps}")
     if trace and chunk_size != 1:
         raise ValueError(f"記軌跡時 chunk_size 要是 1：一步吃好幾欄時，中間每欄之後的 V 沒有算出來；"
                          f"拿到 {chunk_size}")

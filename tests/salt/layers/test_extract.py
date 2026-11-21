@@ -12,7 +12,6 @@
 import jax
 import jax.numpy as jnp
 import numpy as np
-import pytest
 
 from salt.layers.extract import extract_spikes, step_times
 from salt.scan.scan_queue import ScanQueue
@@ -102,12 +101,6 @@ def test_gradient_reaches_fire_strength():
     expected = np.zeros((13, 5), dtype=np.float32)
     expected[5, 0], expected[5, 3], expected[12, 3], expected[2, 4] = 1, 2, 3, 4
     np.testing.assert_array_equal(grad, expected)
-
-
-def test_bad_capacity():
-    fired, fire_column, gains = _scan_grid(13, 5, [])
-    with pytest.raises(ValueError, match="out_spikes 要 ≥ 1"):
-        extract_spikes(_queue([[0, 1, 2, 3, 4]], [5]), fired, fire_column, gains, TIMES_A, 0)
 
 
 # ---------- 2. 每一步的時間 ----------

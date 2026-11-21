@@ -4,7 +4,7 @@
 整層一列：Δt 2、0、3（第一筆跟 0 比），權重位置就是來源 3、0、3，事件編號 0、1、2；空位的 Δt、權重位置是 0。
 1. 設定：fc 自己的欄位（兩種層都有的欄位在 test_layer.py）。
 2. 接上輸入形狀：任何形狀都攤平。
-3. 建佇列：例子、空位事件、沒有事件、容量要是 None。
+3. 建佇列：例子、空位事件、沒有事件、不讀佇列容量。
 """
 import numpy as np
 import pytest
@@ -66,7 +66,7 @@ def test_layer_needs_fc_config():
 @pytest.mark.parametrize("pad_time, pad_source", [(0, 0), (1, 99), (2 ** 31 - 1, -3)])
 def test_example(pad_time, pad_source):
     layer = _config().build((2, 2))
-    queue, needed = layer.build_queue(make_input_events([2, 2, 5, pad_time], [3, 0, 3, pad_source], 3, (2, 2)), None)
+    queue, needed = layer.build_queue(make_input_events([2, 2, 5, pad_time], [3, 0, 3, pad_source], 3, (2, 2)), 1)
     assert _ints(queue.delta_t) == [[2, 0, 3, 0]]
     assert _ints(queue.weight_index) == [[3, 0, 3, 0]]
     assert _ints(queue.event_index) == [[0, 1, 2, 3]]
@@ -76,12 +76,17 @@ def test_example(pad_time, pad_source):
 
 def test_no_events():
     layer = _config().build((4,))
-    queue, _ = layer.build_queue(make_input_events([5, 6], [1, 2], 0, (4,)), None)
+    queue, _ = layer.build_queue(make_input_events([5, 6], [1, 2], 0, (4,)), 1)
     assert _ints(queue.delta_t) == [[0, 0]]
     assert _ints(queue.n_real) == [0]
 
 
-def test_queue_columns_must_be_none():
+def test_queue_columns_not_read():
+    """整串輸入都進這一列，佇列長度就是輸入事件流的長度：佇列容量給 1 或 8，表都一樣、都是 3 欄。"""
     layer = _config().build((4,))
-    with pytest.raises(ValueError, match="fc 層沒有佇列容量"):
-        layer.build_queue(make_input_events([1], [0], 1, (4,)), 8)
+    events = make_input_events([2, 2, 5], [3, 0, 3], 3, (4,))
+    small, _ = layer.build_queue(events, 1)
+    large, _ = layer.build_queue(events, 8)
+    assert small.n_columns == large.n_columns == 3
+    for field in ("delta_t", "weight_index", "event_index", "n_real"):
+        assert _ints(getattr(small, field)) == _ints(getattr(large, field))
