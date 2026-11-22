@@ -6,7 +6,6 @@
 權重（浮點版）或量化參數（整數版）、容量、chunk_size 在 forward 時另外傳，都是「層名 → 值」的 dict。
 JAX 攤開 dict 時照 key 排序，跑完交出的 dict 順序不一定是層的順序；要照層的順序走用 network.names。
 """
-import unicodedata
 from collections.abc import Callable, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field, fields
@@ -23,6 +22,7 @@ from salt.layers.layer import Layer, LayerConfig
 from salt.layers.layer import init_weights as init_layer_weights
 from salt.layers.layer_types import LAYER_TYPES
 from salt.quant_params import QuantParams
+from salt.text_table import format_table
 
 _LAYER_TYPE_NAMES = {config_type: type_name for type_name, config_type in LAYER_TYPES.items()}
 _DECODER_TYPE_NAMES = {decoder_type: type_name for type_name, decoder_type in DECODER_TYPES.items()}
@@ -90,7 +90,7 @@ class Network:
         layers = []
         shape = self.input_shape
         for i, (name, config) in enumerate(zip(names, self.layer_configs)):
-            with _about_layer(name):
+            with about_layer(name):
                 layer = config.build(shape)
                 if not config.fires and i < len(names) - 1:
                     raise ValueError(f"不 fire 的層沒有輸出事件流，只能是最後一層；後面還接了 {names[i + 1]}")
@@ -122,8 +122,7 @@ class Network:
         for name, layer in zip(self.names, self.layers):
             rows.append((name, _LAYER_TYPE_NAMES[type(layer.config)], _shape_text(layer.input_shape),
                          _shape_text(layer.output_shape)))
-        widths = [max(_display_width(row[i]) for row in rows) for i in range(len(rows[0]))]
-        lines = ["  ".join(_pad(cell, width) for cell, width in zip(row, widths)).rstrip() for row in rows]
+        lines = format_table(rows)
         decoder_fields = "、".join(f"{f.name} {getattr(self.decoder, f.name)}" for f in fields(self.decoder))
         decoder_text = _DECODER_TYPE_NAMES[type(self.decoder)] + (f"（{decoder_fields}）" if decoder_fields else "")
         lines.append(f"解碼：{decoder_text}，{self.n_classes} 類")
@@ -148,7 +147,7 @@ class Network:
         交給解碼的是最後一層每顆神經元最後的 V、每一步強度加總的總和。
         層名對不上、輸入不是一批時 raise ValueError；權重形狀不合時由那一層報錯，錯誤附上層名。
         """
-        self._check_layer_keys("weights", weights)
+        self.check_layer_keys("weights", weights)
         self._check_capacities(capacities)
         chunk_sizes = self._chunk_sizes(chunk_sizes, trace)
         _check_batch(events)
@@ -179,7 +178,7 @@ class Network:
         channel 的縮放倍率；每顆的縮放倍率可能不同，直接比暫存器會選錯類別。強度總和是 fire 次數。
         錯誤同 float_forward。
         """
-        self._check_layer_keys("params", params)
+        self.check_layer_keys("params", params)
         self._check_capacities(capacities)
         _check_batch(events)
 
@@ -205,13 +204,16 @@ class Network:
         outputs = {}
         stream = sample
         for name, layer in zip(self.names, self.layers):
-            with _about_layer(name):
+            with about_layer(name):
                 outputs[name] = run_layer(name, layer, stream)
             stream = outputs[name].out_events
         return outputs
 
-    def _check_layer_keys(self, what: str, values) -> None:
-        """values 要是 dict，key 剛好是每層的名字。不是 dict 時 raise TypeError，少了或多了層名時 raise ValueError。"""
+    def check_layer_keys(self, what: str, values) -> None:
+        """values 要是 dict，key 剛好是每層的名字。不是 dict 時 raise TypeError，少了或多了層名時 raise ValueError。
+
+        what 是錯誤訊息裡的名字。forward、容量處理、量化轉換收「層名 → 值」的 dict 時都用它檢查。
+        """
         if not isinstance(values, Mapping):
             raise TypeError(f"{what} 要是「層名 → 值」的 dict，拿到 {type(values).__name__}")
         missing = [name for name in self.names if name not in values]
@@ -221,7 +223,7 @@ class Network:
 
     def _check_capacities(self, capacities) -> None:
         """capacities 的層名要對得上，每個值要是 LayerCapacity。"""
-        self._check_layer_keys("capacities", capacities)
+        self.check_layer_keys("capacities", capacities)
         for name in self.names:
             if not isinstance(capacities[name], LayerCapacity):
                 raise TypeError(f"capacities[{name!r}] 要是 LayerCapacity，拿到 {type(capacities[name]).__name__}")
@@ -232,7 +234,7 @@ class Network:
             if not trace:
                 raise ValueError("浮點版要給 chunk_sizes（層名 → 一步最多拿幾欄）；只有記軌跡時可以不給，一律 1")
             return {name: 1 for name in self.names}
-        self._check_layer_keys("chunk_sizes", chunk_sizes)
+        self.check_layer_keys("chunk_sizes", chunk_sizes)
         for name in self.names:
             check_int(f"chunk_sizes[{name!r}]", chunk_sizes[name], 1)
         return chunk_sizes
@@ -294,8 +296,9 @@ def _physical_v(register_values: jax.Array, params: QuantParams) -> jax.Array:
 
 
 @contextmanager
-def _about_layer(name: str):
-    """這一層出錯時在錯誤附上層名再丟出：層、掃描的錯誤訊息只講欄位，看不出是網路的哪一層。"""
+def about_layer(name: str):
+    """這一層出錯時在錯誤附上層名再丟出：層、掃描、量化的錯誤訊息只講欄位，看不出是網路的哪一層。
+    網路建層、跑每一層，量化轉換處理每一層時都包著它。"""
     try:
         yield
     except (TypeError, ValueError) as error:
@@ -306,13 +309,3 @@ def _about_layer(name: str):
 def _shape_text(shape: tuple[int, ...]) -> str:
     """形狀寫成 8×17×17。"""
     return "×".join(str(dim) for dim in shape)
-
-
-def _display_width(text: str) -> int:
-    """在終端機上佔幾格：中文這類全形字佔 2 格。"""
-    return sum(2 if unicodedata.east_asian_width(char) in ("W", "F") else 1 for char in text)
-
-
-def _pad(text: str, width: int) -> str:
-    """右邊補空白到佔 width 格。"""
-    return text + " " * (width - _display_width(text))

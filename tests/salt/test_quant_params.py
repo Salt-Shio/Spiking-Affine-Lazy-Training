@@ -185,23 +185,23 @@ def test_per_tensor_with_equal_values_accepted():
 # ---------- 2. make_quant_params：會報錯的 ----------
 
 @pytest.mark.parametrize("changes, message", [
-    (dict(weight_codes=_codes_with(1, 2, 64)), r"weight_codes 的值 64 在第 1 個 channel 第 2 格，超出 -63 ~ 63（weight_bits 7）"),
-    (dict(weight_codes=_codes_with(0, 0, -64)), r"weight_codes 的值 -64 在第 0 個 channel 第 0 格，超出 -63 ~ 63"),
+    (dict(weight_codes=_codes_with(1, 2, 64)), r"weight_codes\[1, 2\] 是 64，超出 -63 ~ 63（weight_bits 7）"),
+    (dict(weight_codes=_codes_with(0, 0, -64)), r"weight_codes\[0, 0\] 是 -64，超出 -63 ~ 63"),
     (dict(weight_codes=_codes_with(0, 2, 2 ** 40, dtype=np.int64)),
-     r"weight_codes 的值 1099511627776 在第 0 個 channel 第 2 格，超出"),   # 不先轉 int32，回報原本的值
-    (dict(v_th=np.asarray([100, 2048], dtype=np.int32)), r"v_th 的值 2048 在第 1 個 channel，超出 1 ~ 2047（register_bits 12）"),
-    (dict(v_th=np.asarray([0, 40], dtype=np.int32)), r"v_th 的值 0 在第 0 個 channel，超出 1 ~ 2047"),
+     r"weight_codes\[0, 2\] 是 1099511627776，超出"),   # 不先轉 int32，回報原本的值
+    (dict(v_th=np.asarray([100, 2048], dtype=np.int32)), r"v_th\[1\] 是 2048，超出 1 ~ 2047（register_bits 12）"),
+    (dict(v_th=np.asarray([0, 40], dtype=np.int32)), r"v_th\[0\] 是 0，超出 1 ~ 2047"),
     # 系統架構的例子：門檻 40、寬度 6 位元上限 31
-    (dict(register_bits=6), r"v_th 的值 100 在第 0 個 channel，超出 1 ~ 31（register_bits 6）"),
-    (dict(decay_table=np.asarray([60, 64, 53], dtype=np.int32)), r"decay_table 的值 64 在第 1 格，超出 0 ~ 63（f_a 6）"),
-    (dict(decay_table=np.asarray([60, -1], dtype=np.int32)), r"decay_table 的值 -1 在第 1 格，超出 0 ~ 63"),
+    (dict(register_bits=6), r"v_th\[0\] 是 100，超出 1 ~ 31（register_bits 6）"),
+    (dict(decay_table=np.asarray([60, 64, 53], dtype=np.int32)), r"decay_table\[1\] 是 64，超出 0 ~ 63（f_a 6）"),
+    (dict(decay_table=np.asarray([60, -1], dtype=np.int32)), r"decay_table\[1\] 是 -1，超出 0 ~ 63"),
     (dict(register_bits=1), "register_bits 要在 2 ~ 30"),
     (dict(register_bits=31), "register_bits 要在 2 ~ 30"),
-    (dict(scales=np.asarray([0.01, 0.0], dtype=np.float32)), "scales 第 1 個 channel 是 0.0，要 > 0 且是有限值"),
-    (dict(scales=np.asarray([-0.01, 0.025], dtype=np.float32)), "scales 第 0 個 channel 是 -0.01"),
-    (dict(scales=np.asarray([np.inf, 0.025], dtype=np.float32)), "scales 第 0 個 channel 是 inf"),
-    (dict(scales=np.asarray([0.01, np.nan], dtype=np.float32)), "scales 第 1 個 channel 是 nan"),
-    (dict(scales=np.asarray([0.01, 1e-50])), "scales 第 1 個 channel 是 0.0"),   # float64 轉 float32 變成 0
+    (dict(scales=np.asarray([0.01, 0.0], dtype=np.float32)), r"scales\[1\] 是 0.0，要 > 0 且是有限值"),
+    (dict(scales=np.asarray([-0.01, 0.025], dtype=np.float32)), r"scales\[0\] 是 -0.01"),
+    (dict(scales=np.asarray([np.inf, 0.025], dtype=np.float32)), r"scales\[0\] 是 inf"),
+    (dict(scales=np.asarray([0.01, np.nan], dtype=np.float32)), r"scales\[1\] 是 nan"),
+    (dict(scales=np.asarray([0.01, 1e-50])), r"scales\[1\] 是 0.0"),   # float64 轉 float32 變成 0
     (dict(scales=np.asarray([0.01, 0.025, 0.02], dtype=np.float32)), r"scales 要是每個 channel 一個數 \(2,\)"),
     (dict(v_th=np.asarray([100], dtype=np.int32)), r"v_th 要是每個 channel 一個數 \(2,\)"),
     (dict(v_th=np.asarray(100, dtype=np.int32)), "v_th 要是 1 維"),
@@ -221,9 +221,9 @@ def test_fixed_register_with_other_width_rejected():
 
 @pytest.mark.parametrize("changes, message", [
     (dict(scales=np.asarray([0.02, 0.025], dtype=np.float32)),
-     "per_tensor 時每個 channel 的 scales 要相同：第 0 個 channel 是 0.02，第 1 個是 0.025"),
+     r"per_tensor 時每個 channel 的 scales 要相同：scales\[0\] 是 0.02，scales\[1\] 是 0.025"),
     (dict(scales=np.asarray([0.02, 0.02], dtype=np.float32), v_th=np.asarray([50, 51], dtype=np.int32)),
-     "per_tensor 時每個 channel 的 v_th 要相同：第 0 個 channel 是 50，第 1 個是 51"),
+     r"per_tensor 時每個 channel 的 v_th 要相同：v_th\[0\] 是 50，v_th\[1\] 是 51"),
 ])
 def test_per_tensor_with_different_values_rejected(changes, message):
     with pytest.raises(ValueError, match=message):

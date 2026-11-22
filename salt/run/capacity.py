@@ -147,13 +147,8 @@ class CapacityHandler:
 
     def _checked_initial(self, initial) -> dict[str, LayerCapacity]:
         """檢查 initial 的層名跟網路對得上、值都是 LayerCapacity，回傳照層的順序排好的 dict。"""
-        if not isinstance(initial, Mapping):
-            raise TypeError(f"initial 要是「層名 → LayerCapacity」的 dict，拿到 {type(initial).__name__}")
+        self._network.check_layer_keys("initial", initial)
         names = self._network.names
-        missing = [name for name in names if name not in initial]
-        extra = [key for key in initial if key not in names]
-        if missing or extra:
-            raise ValueError(f"initial 的層名要剛好是 {list(names)}，少了 {missing}、多了 {extra}")
         for name in names:
             if not isinstance(initial[name], LayerCapacity):
                 raise TypeError(f"initial[{name!r}] 要是 LayerCapacity，拿到 {type(initial[name]).__name__}")

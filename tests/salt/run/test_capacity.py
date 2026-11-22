@@ -87,7 +87,7 @@ def test_capacities_is_a_copy():
     ({"conv1": _capacity(4, 6, 0)}, ValueError, r"initial 的層名要剛好是 \['conv1', 'fc1'\]，少了 \['fc1'\]、多了 \[\]"),
     ({"conv1": _capacity(4, 6, 0), "fc1": MINIMUM, "fc2": MINIMUM}, ValueError, r"多了 \['fc2'\]"),
     ({"conv1": {"queue_columns": 4}, "fc1": MINIMUM}, TypeError, r"initial\['conv1'\] 要是 LayerCapacity"),
-    ([("conv1", _capacity(4, 6, 0))], TypeError, "initial 要是「層名 → LayerCapacity」的 dict"),
+    ([("conv1", _capacity(4, 6, 0))], TypeError, "initial 要是「層名 → 值」的 dict"),
 ])
 def test_initial_must_match_network(initial, error, message):
     with pytest.raises(error, match=message):

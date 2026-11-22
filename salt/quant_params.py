@@ -113,7 +113,7 @@ def make_quant_params(spec: QuantSpec, *, register_bits: int, weight_codes, scal
     if n_channels < 1 or n_positions < 1:
         raise ValueError(f"weight_codes 的 channel 數、權重位置數都要 ≥ 1，拿到形狀 {codes.shape}")
     max_code = 2 ** (spec.weight_bits - 1) - 1
-    _check_range("weight_codes", codes, -max_code, max_code, ("個 channel", "格"), f"weight_bits {spec.weight_bits}")
+    _check_range("weight_codes", codes, -max_code, max_code, reason=f"weight_bits {spec.weight_bits}")
 
     scales = np.asarray(scales)
     if not np.issubdtype(scales.dtype, np.floating):
@@ -122,15 +122,17 @@ def make_quant_params(spec: QuantSpec, *, register_bits: int, weight_codes, scal
     scales = scales.astype(np.float32)
     bad_scale = _first_true(~(np.isfinite(scales) & (scales > 0)))
     if bad_scale is not None:
-        raise ValueError(f"scales 第 {bad_scale[0]} 個 channel 是 {scales[bad_scale]!s}，要 > 0 且是有限值（轉成 float32 後）")
+        raise ValueError(f"scales{_index_text(bad_scale)} 是 {scales[bad_scale]!s}，要 > 0 且是有限值（轉成 float32 後）")
 
     table = _as_int_array("decay_table", decay_table, ndim=1)
-    _check_range("decay_table", table, 0, 2 ** spec.f_a - 1, ("格",), f"f_a {spec.f_a}")
+    max_decay_code = 2 ** spec.f_a - 1
+    _check_range("decay_table", table, 0, max_decay_code, reason=f"f_a {spec.f_a}")
 
     if v_th is not None:
         v_th = _as_int_array("v_th", v_th, ndim=1)
         _check_per_channel_shape("v_th", v_th, n_channels)
-        _check_range("v_th", v_th, 1, 2 ** (register_bits - 1) - 1, ("個 channel",), f"register_bits {register_bits}")
+        max_register = 2 ** (register_bits - 1) - 1
+        _check_range("v_th", v_th, 1, max_register, reason=f"register_bits {register_bits}")
 
     if spec.granularity == "per_tensor":
         _check_same_across_channels("scales", scales)
@@ -167,26 +169,20 @@ def _check_per_channel_shape(name: str, values: np.ndarray, n_channels: int) -> 
         raise ValueError(f"{name} 要是每個 channel 一個數 ({n_channels},)，拿到形狀 {values.shape}")
 
 
-def _check_range(name: str, values: np.ndarray, low: int, high: int, axis_names: tuple[str, ...],
-                 reason: str) -> None:
-    """values 每格要在 low ~ high，用原本的整數型別比。超出時 raise ValueError，訊息帶第一個超出的位置跟值。
-
-    axis_names: 每一維怎麼稱呼，例如 ("個 channel", "格") 寫成「第 1 個 channel 第 3 格」。
-    reason: 範圍從哪來，例如 "weight_bits 7"。
-    """
+def _check_range(name: str, values: np.ndarray, low: int, high: int, *, reason: str) -> None:
+    """values 每格要在 low ~ high，用原本的整數型別比。超出時 raise ValueError，訊息帶第一個超出的位置跟值，
+    例如 decay_table[1] 是 64，超出 0 ~ 63（f_a 6）。reason 是範圍從哪來。"""
     bad = _first_true((values < low) | (values > high))
     if bad is not None:
-        where = " ".join(f"第 {index} {axis}" for index, axis in zip(bad, axis_names))
-        raise ValueError(f"{name} 的值 {values[bad]} 在{where}，超出 {low} ~ {high}（{reason}）")
+        raise ValueError(f"{name}{_index_text(bad)} 是 {values[bad]}，超出 {low} ~ {high}（{reason}）")
 
 
 def _check_same_across_channels(name: str, values: np.ndarray) -> None:
     """per_tensor 時每個 channel 的值要相同，不同就 raise ValueError，訊息帶第一個不同的 channel。"""
     different = _first_true(values != values[0])
     if different is not None:
-        channel = different[0]
-        raise ValueError(f"per_tensor 時每個 channel 的 {name} 要相同：第 0 個 channel 是 {values[0]!s}，"
-                         f"第 {channel} 個是 {values[channel]!s}")
+        raise ValueError(f"per_tensor 時每個 channel 的 {name} 要相同：{name}[0] 是 {values[0]!s}，"
+                         f"{name}{_index_text(different)} 是 {values[different]!s}")
 
 
 def _first_true(mask: np.ndarray) -> tuple[int, ...] | None:
@@ -195,3 +191,8 @@ def _first_true(mask: np.ndarray) -> tuple[int, ...] | None:
     if hits.size == 0:
         return None
     return tuple(int(i) for i in hits[0])
+
+
+def _index_text(index: tuple[int, ...]) -> str:
+    """陣列位置寫成索引，例如 (1, 2) → [1, 2]。"""
+    return "[" + ", ".join(str(i) for i in index) + "]"

@@ -1,0 +1,146 @@
+<mxfile host="drawio">
+  <diagram id="quantize" name="quantize 塊">
+    <mxGraphModel dx="1500" dy="640" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 靠誰 -->
+        <mxCell id="ex_network" value="&lt;b&gt;network 塊&lt;/b&gt;&lt;br&gt;Network、NetworkOutput、&lt;br&gt;about_layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="55" width="190" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_qp" value="&lt;b&gt;quant_params 塊&lt;/b&gt;&lt;br&gt;QuantSpec、FixedRegister、&lt;br&gt;make_quant_params" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="140" width="190" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_run" value="&lt;b&gt;run 塊&lt;/b&gt;&lt;br&gt;int_run_batches、&lt;br&gt;CapacityHandler" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="225" width="190" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_layers" value="&lt;b&gt;layers 塊&lt;/b&gt;&lt;br&gt;Layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="310" width="190" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_scan" value="&lt;b&gt;scan 塊&lt;/b&gt;&lt;br&gt;MAX_REGISTER_BITS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="380" width="190" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_events" value="&lt;b&gt;events 塊&lt;/b&gt;&lt;br&gt;InputEvents" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="450" width="190" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_text" value="&lt;b&gt;text_table 塊&lt;/b&gt;&lt;br&gt;format_table" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="520" width="190" height="55" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_block" value="quantize 塊（salt/quantize/convert.py、measure.py、quantize.py，用 numpy、jax）" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="20" width="880" height="600" as="geometry"/>
+        </mxCell>
+
+        <!-- convert.py -->
+        <mxCell id="g_convert" value="convert.py：轉換" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="60" width="840" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_build" value="&lt;b&gt;ConvertedLayer.build_params&lt;/b&gt;&lt;br&gt;加上寬度建量化參數" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="100" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_convert" value="&lt;b&gt;convert_layer&lt;/b&gt;&lt;br&gt;一層換成權重碼、衰減表、門檻" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="820" y="100" width="240" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- measure.py -->
+        <mxCell id="g_measure" value="measure.py：量暫存器寬度" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="210" width="840" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_ranges" value="&lt;b&gt;_register_ranges&lt;/b&gt;&lt;br&gt;每批每層的最大最小、溢位筆數" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="290" width="240" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_bits" value="&lt;b&gt;bits_needed&lt;/b&gt;&lt;br&gt;最大最小 → 位數" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="365" width="240" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_measure" value="&lt;b&gt;measure_registers&lt;/b&gt;&lt;br&gt;整數版整批跑一次，&lt;br&gt;交回每層的寬度" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="820" y="260" width="240" height="150" as="geometry"/>
+        </mxCell>
+
+        <!-- quantize.py -->
+        <mxCell id="g_quantize" value="quantize.py：量化轉換" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="470" width="840" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_quantize" value="&lt;b&gt;quantize&lt;/b&gt;&lt;br&gt;轉換 → 量寬度 → 建量化參數" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="820" y="505" width="240" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- 誰用 -->
+        <mxCell id="ex_log" value="&lt;b&gt;log&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="307" width="210" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_users" value="&lt;b&gt;quant 入口、&lt;br&gt;notebook 掃參數&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="505" width="210" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- 靠誰 → 塊 -->
+        <mxCell id="e_network" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.1167;" edge="1" parent="1" source="ex_network" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_qp" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.2583;" edge="1" parent="1" source="ex_qp" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_run" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.4;" edge="1" parent="1" source="ex_run" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_layers" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5292;" edge="1" parent="1" source="ex_layers" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_scan" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.6458;" edge="1" parent="1" source="ex_scan" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_events" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.7625;" edge="1" parent="1" source="ex_events" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_text" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.8792;" edge="1" parent="1" source="ex_text" target="g_block">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 塊裡：measure.py 用到的 -->
+        <mxCell id="e_build_measure" value="量的時候用的量化參數" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.12;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_build" target="f_measure">
+          <mxGeometry x="-0.55" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="130"/>
+              <mxPoint x="680" y="278"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ranges_measure" value="交給整批跑" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.3833;fontSize=11;labelBackgroundColor=#fff2cc;" edge="1" parent="1" source="f_ranges" target="f_measure">
+          <mxGeometry x="0.3" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_bits_measure" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.8833;" edge="1" parent="1" source="f_bits" target="f_measure">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 塊裡：quantize 用到的 -->
+        <mxCell id="e_convert_quantize" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=1;entryY=0.3;" edge="1" parent="1" source="f_convert" target="f_quantize">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1085" y="130"/>
+              <mxPoint x="1085" y="526"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_measure_quantize" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="f_measure" target="f_quantize">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_build_quantize" value="建最後的量化參數" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=#d5e8d4;" edge="1" parent="1" source="f_build" target="f_quantize">
+          <mxGeometry x="0.75" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="280" y="130"/>
+              <mxPoint x="280" y="540"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 塊 → 誰用 -->
+        <mxCell id="e_measure_log" value="每層寬度表" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.4;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_measure" target="ex_log">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_quantize_users" value="呼叫，交回量化參數" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="f_quantize" target="ex_users">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
