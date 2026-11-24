@@ -54,7 +54,7 @@ def float_forward(layer: Layer, weights: jax.Array, events: InputEvents | EventS
     """
     _check_events(events)
     weights = jnp.asarray(weights, dtype=jnp.float32)
-    _check_weight_shape("weights", weights.shape, layer)
+    check_weight_shape("weights", weights.shape, layer)
     queue, queue_columns_needed = layer.build_queue(events, queue_columns)
     gains = events.gains if isinstance(events, EventStream) else None
     cfg = layer.config
@@ -75,13 +75,7 @@ def int_forward(layer: Layer, params: QuantParams, events: InputEvents | EventSt
     params 不是 QuantParams 時 raise TypeError；權重碼形狀、門檻跟層對不上時 raise ValueError。
     """
     _check_events(events)
-    if not isinstance(params, QuantParams):
-        raise TypeError(f"params 要是 QuantParams，拿到 {type(params).__name__}")
-    _check_weight_shape("weight_codes", params.weight_codes.shape, layer)
-    if layer.config.fires and params.v_th is None:
-        raise ValueError("這層會 fire，量化參數卻沒有門檻")
-    if not layer.config.fires and params.v_th is not None:
-        raise ValueError("這層不 fire，量化參數卻有門檻")
+    check_quant_params(layer, params)
     queue, queue_columns_needed = layer.build_queue(events, queue_columns)
     spec = params.spec
     result = int_scan(queue, params.weight_codes, params.decay_table, v_th=params.v_th, f_a=spec.f_a, f_V=spec.f_V,
@@ -97,10 +91,28 @@ def _check_events(events) -> None:
         raise TypeError(f"events 要是 InputEvents 或 EventStream，拿到 {type(events).__name__}")
 
 
-def _check_weight_shape(name: str, shape: tuple[int, ...], layer: Layer) -> None:
-    """權重表形狀要等於 layer.weight_shape，不是時 raise ValueError。"""
+def check_weight_shape(name: str, shape: tuple[int, ...], layer: Layer) -> None:
+    """權重表形狀要等於 layer.weight_shape，不是時 raise ValueError。name 是錯誤訊息裡的名字。
+
+    float_forward、int_forward 跑之前，存讀存、讀模型檔時都用它檢查。
+    """
     if tuple(shape) != layer.weight_shape:
         raise ValueError(f"{name} 的形狀要是 (channel 數, 權重位置數) {layer.weight_shape}，拿到 {tuple(shape)}")
+
+
+def check_quant_params(layer: Layer, params: QuantParams) -> None:
+    """量化參數要跟這層對得上：權重碼形狀是 layer.weight_shape，會 fire 的層有門檻、不 fire 的層沒有。
+
+    int_forward 跑之前，存讀存、讀量化模型檔時都用它檢查。量化參數裡每個值的範圍在 make_quant_params 檢查。
+    params 不是 QuantParams 時 raise TypeError，對不上時 raise ValueError。
+    """
+    if not isinstance(params, QuantParams):
+        raise TypeError(f"params 要是 QuantParams，拿到 {type(params).__name__}")
+    check_weight_shape("weight_codes", params.weight_codes.shape, layer)
+    if layer.config.fires and params.v_th is None:
+        raise ValueError("這層會 fire，量化參數卻沒有門檻")
+    if not layer.config.fires and params.v_th is not None:
+        raise ValueError("這層不 fire，量化參數卻有門檻")
 
 
 def _finish(layer: Layer, queue: ScanQueue, events: InputEvents | EventStream,

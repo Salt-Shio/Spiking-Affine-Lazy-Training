@@ -221,6 +221,16 @@ class Network:
         if missing or extra:
             raise ValueError(f"{what} 的層名要剛好是 {list(self.names)}，少了 {missing}、多了 {extra}")
 
+    def check_chunk_sizes(self, chunk_sizes) -> None:
+        """chunk_sizes 要是「層名 → 一步最多拿幾欄」的 dict，層名剛好是每層的名字，每個值是 ≥ 1 的 int。
+
+        浮點版 forward、存讀存讀模型檔時都用它檢查。不是 dict、值不是 int 時 raise TypeError；
+        層名對不上、值小於 1 時 raise ValueError。
+        """
+        self.check_layer_keys("chunk_sizes", chunk_sizes)
+        for name in self.names:
+            check_int(f"chunk_sizes[{name!r}]", chunk_sizes[name], 1)
+
     def _check_capacities(self, capacities) -> None:
         """capacities 的層名要對得上，每個值要是 LayerCapacity。"""
         self.check_layer_keys("capacities", capacities)
@@ -234,9 +244,7 @@ class Network:
             if not trace:
                 raise ValueError("浮點版要給 chunk_sizes（層名 → 一步最多拿幾欄）；只有記軌跡時可以不給，一律 1")
             return {name: 1 for name in self.names}
-        self.check_layer_keys("chunk_sizes", chunk_sizes)
-        for name in self.names:
-            check_int(f"chunk_sizes[{name!r}]", chunk_sizes[name], 1)
+        self.check_chunk_sizes(chunk_sizes)
         return chunk_sizes
 
 

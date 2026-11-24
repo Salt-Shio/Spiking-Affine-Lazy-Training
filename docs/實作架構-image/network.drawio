@@ -68,6 +68,9 @@
         <mxCell id="f_keys" value="&lt;b&gt;check_layer_keys&lt;/b&gt;&lt;br&gt;「層名 → 值」的層名對不對得上" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="300" y="465" width="290" height="50" as="geometry"/>
         </mxCell>
+        <mxCell id="f_chunks" value="&lt;b&gt;check_chunk_sizes&lt;/b&gt;&lt;br&gt;chunk_sizes 的層名、值對不對" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="530" width="290" height="50" as="geometry"/>
+        </mxCell>
         <mxCell id="c_capacity" value="&lt;b&gt;LayerCapacity&lt;/b&gt;&lt;br&gt;一層的容量" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="960" y="280" width="220" height="60" as="geometry"/>
         </mxCell>
@@ -101,7 +104,7 @@
         <mxCell id="ex_dataset" value="&lt;b&gt;資料集轉接&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="1290" y="560" width="210" height="45" as="geometry"/>
         </mxCell>
-        <mxCell id="ex_users2" value="&lt;b&gt;容量處理、量化轉換&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="ex_users2" value="&lt;b&gt;容量處理、量化轉換、存讀&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="1290" y="715" width="210" height="45" as="geometry"/>
         </mxCell>
 
@@ -197,6 +200,14 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="445" y="737"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_chunks_users2" value="存讀" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.7778;fontSize=11;labelBackgroundColor=#d5e8d4;" edge="1" parent="1" source="f_chunks" target="ex_users2">
+          <mxGeometry x="0.7" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="555"/>
+              <mxPoint x="290" y="750"/>
             </Array>
           </mxGeometry>
         </mxCell>
