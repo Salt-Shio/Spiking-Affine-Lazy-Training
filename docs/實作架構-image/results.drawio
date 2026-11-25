@@ -1,0 +1,121 @@
+<mxfile host="drawio">
+  <diagram id="results" name="結果資料夾塊">
+    <mxGraphModel dx="1470" dy="590" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1470" pageHeight="590" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 靠誰 -->
+        <mxCell id="ex_config" value="&lt;b&gt;config 塊&lt;/b&gt;&lt;br&gt;dump_yaml、load_yaml、&lt;br&gt;read_config、to_dict" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="150" width="190" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_jax" value="&lt;b&gt;jax&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="340" width="190" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_git" value="&lt;b&gt;git 指令&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="395" width="190" height="45" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="g_results" value="結果資料夾塊（example/results/）" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="290" y="20" width="800" height="550" as="geometry"/>
+        </mxCell>
+
+        <!-- run_dir.py -->
+        <mxCell id="g_rundir" value="run_dir.py" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="60" width="480" height="245" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_rundir" value="&lt;b&gt;RunDir&lt;/b&gt;&lt;br&gt;打開、建立結果資料夾" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="95" width="440" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_write" value="&lt;b&gt;_write_text&lt;/b&gt;&lt;br&gt;先寫暫存檔再改名" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="165" width="180" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_cfg" value="&lt;b&gt;config、write_config&lt;/b&gt;&lt;br&gt;實際跑的 config" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="580" y="165" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_rec" value="&lt;b&gt;record、write_record&lt;/b&gt;&lt;br&gt;執行紀錄" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="580" y="235" width="200" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- record.py -->
+        <mxCell id="g_record" value="record.py" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="330" width="480" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_info" value="&lt;b&gt;current_run_info&lt;/b&gt;&lt;br&gt;一筆的欄位、diff" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="370" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_new" value="&lt;b&gt;new_record&lt;/b&gt;&lt;br&gt;最上層那一筆" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="510" y="370" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_summary" value="&lt;b&gt;record_summary&lt;/b&gt;&lt;br&gt;log 開頭印的紀錄" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="650" y="370" width="130" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- log.py -->
+        <mxCell id="g_log" value="log.py" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="475" width="480" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="f_logto" value="&lt;b&gt;log_to&lt;/b&gt;&lt;br&gt;掛上終端機、log 檔兩個出口" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="530" y="490" width="250" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="file_dir" value="&lt;b&gt;結果資料夾&lt;/b&gt;&lt;br&gt;&amp;lt;入口&amp;gt;_config.yaml&lt;br&gt;&amp;lt;入口&amp;gt;_record.yaml&lt;br&gt;&amp;lt;入口&amp;gt;.log" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="860" y="165" width="200" height="375" as="geometry"/>
+        </mxCell>
+
+        <!-- 誰用 -->
+        <mxCell id="ex_entry" value="&lt;b&gt;train、quant、eval 入口&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="78" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_runs" value="&lt;b&gt;TrainRun、QuantRun、EvalRun&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="308" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="ex_nb" value="&lt;b&gt;notebook&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="498" width="200" height="45" as="geometry"/>
+        </mxCell>
+
+        <!-- 靠誰 → 塊：水平直線 -->
+        <mxCell id="e_config" value="寫讀 YAML" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.4898;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_config" target="g_rundir">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e_jax" value="版本、裝置型號" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.2708;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_jax" target="g_record">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e_git" value="commit、改動" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.7292;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_git" target="g_record">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- 塊裡：水平直線 -->
+        <mxCell id="e_write_cfg" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.2083;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_write" target="f_cfg">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_write_rec" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.7917;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_write" target="f_rec">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_info_new" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_info" target="f_new">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_cfg_file" value="寫讀" style="edgeStyle=none;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.0667;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="f_cfg" target="file_dir">
+          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e_rec_file" value="寫讀" style="edgeStyle=none;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.2533;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="f_rec" target="file_dir">
+          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e_log_file" value="寫 log" style="edgeStyle=none;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.9333;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="f_logto" target="file_dir">
+          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
+        </mxCell>
+
+        <!-- 塊 → 誰用：水平直線 -->
+        <mxCell id="e_entry" value="建資料夾、寫檔、掛 log" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.1455;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_entry">
+          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e_runs" value="繼承 RunDir" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5636;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_runs">
+          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
+        </mxCell>
+        <mxCell id="e_nb" value="讀 config、紀錄" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.9091;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_nb">
+          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
