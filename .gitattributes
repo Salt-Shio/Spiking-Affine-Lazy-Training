@@ -1,0 +1,2 @@
+# 換行一律 LF：Windows、WSL、Linux 的 git 設定不同時，看到的工作目錄都一樣
+* text=auto eol=lf
