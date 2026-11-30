@@ -9,17 +9,22 @@
    權重、optimizer 狀態跟不中斷時逐位元相同，csv 除了 time 欄相同；執行紀錄多一筆 from_epoch 2。
 3. 續練報錯：沒有 checkpoint、已經跑完。
 4. 建資料夾之前的錯誤不留資料夾：輸出位置已經存在、note 空的、網路跟資料集對不上、cfg 型別不對。
-5. 命令列層：路徑個數不對、--resume 又給路徑時報錯；啟動設定。
+5. 命令列層：真的用 python -m example.train 跑（在 CPU 上），log 檔開頭有執行紀錄、網路形狀表：這時模組的
+   __name__ 是 __main__，import 進來測時碰不到；路徑個數不對、--resume 又給路徑時報錯；啟動設定。
 """
 import dataclasses
 import os
+import subprocess
+import sys
 
 import jax
 import numpy as np
 import pytest
 
 import example.train as train_entry
+from example.config import dump_yaml, to_dict
 from example.dataset import DataConfig, SplitSampling
+from example.results.record import PROJECT_ROOT
 from example.results.train_run import TrainRun
 from example.startup import configure_process
 from example.training.loop import run_keys
@@ -217,6 +222,22 @@ def test_config_built_in_code_goes_through_same_checks(tmp_path):
 
 
 # ---------- 5. 命令列層 ----------
+
+def test_command_line_run_writes_full_log(tmp_path):
+    config_path = tmp_path / "tiny.yaml"
+    config_path.write_text(dump_yaml(to_dict(CFG)), encoding="utf-8")
+    out_dir = tmp_path / "run"
+    result = subprocess.run(
+        [sys.executable, "-m", "example.train", str(config_path), str(out_dir), "--note", "命令列跑的測試"],
+        cwd=PROJECT_ROOT, env={**os.environ, "JAX_PLATFORMS": "cpu"}, capture_output=True, text=True,
+        encoding="utf-8")
+    assert result.returncode == 0, result.stderr
+    log = TrainRun(out_dir).log_path.read_text(encoding="utf-8")
+    for text in ("執行紀錄：", "note: 命令列跑的測試", "網路：", "解碼：membrane_regression", "epoch 2/2  loss",
+                 "結束：best 是 epoch"):
+        assert text in log
+    assert TrainRun(out_dir).completed_epochs() == 2
+
 
 def test_command_line_errors(capsys):
     with pytest.raises(SystemExit):

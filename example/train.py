@@ -21,7 +21,9 @@ from example.startup import configure_process
 from example.training.loop import train_epochs
 from example.training.train_config import TrainConfig
 
-logger = logging.getLogger(__name__)
+# 名字寫死，不用 __name__：python -m example.train 執行時 __name__ 是 "__main__"，不在 log_to 開到 info 的
+# salt、example 底下，執行紀錄、網路形狀表這些 info 訊息會被丟掉
+logger = logging.getLogger("example.train")
 
 
 def run_train(cfg: TrainConfig, out_dir: str | os.PathLike, note: str) -> None:
