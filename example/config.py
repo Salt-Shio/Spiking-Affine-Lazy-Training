@@ -20,6 +20,7 @@ from pathlib import Path
 
 import yaml
 
+from example.training.train_config import LR_TYPES, OPTIMIZER_TYPES, AdamW, TrainSettings
 from salt.decoders import DECODER_TYPES
 from salt.layers.layer_types import LAYER_TYPES
 from salt.network import Network
@@ -31,6 +32,8 @@ TYPE_TABLES: dict[tuple[type, str], Mapping[str, type]] = {
     (Network, "layer_configs"): LAYER_TYPES,
     (Network, "decoder"): DECODER_TYPES,
     (QuantSpec, "register"): REGISTER_TYPES,
+    (TrainSettings, "optimizer"): OPTIMIZER_TYPES,
+    (AdamW, "lr"): LR_TYPES,
 }
 
 _FLOAT_HINT = "PyYAML 照 YAML 1.1，5e-3、1.0e9 會讀成字串，要寫成 5.0e-3、1.0e+9"

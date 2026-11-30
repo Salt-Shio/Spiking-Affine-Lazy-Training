@@ -1,0 +1,28 @@
+model:
+  input_shape: [2, 34, 34]
+  layer_configs:
+    - {type: conv, channels: 8,  kernel: 3, stride: 2, padding: 1, tau: 16.0, v_th: 1.0, fires: true, alpha: 2.0, init_k: 5.0}
+    - {type: conv, channels: 16, kernel: 3, stride: 2, padding: 1, tau: 16.0, v_th: 1.0, fires: true, alpha: 2.0, init_k: 5.0}
+    - {type: fc, name: out, neurons: 10, tau: 16.0, fires: false, init_k: 5.0}
+  decoder: {type: membrane_regression}
+
+data:
+  max_events: 2000
+  train: {n_samples: 10000, seed: 0}
+  val:   {n_samples: 2000,  seed: 0}
+
+train:
+  epochs: 60
+  batch_size: 16
+  seed: 42
+  chunk_size: {conv1: 4, conv2: 4, out: 1024}
+  optimizer:
+    type: adamw
+    lr: {type: cosine, init_value: 5.0e-3, final_ratio: 0.0}
+    weight_decay: 1.0e-2
+    b1: 0.9
+    b2: 0.999
+    eps: 1.0e-8
+
+record:
+  weight_snapshot_every: 1

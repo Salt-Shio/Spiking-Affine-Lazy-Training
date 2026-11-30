@@ -4,7 +4,7 @@
 1. 沒有改動：commit 對、changed_files 空、diff 空；欄位順序；jax、device、command、started。
 2. 有改動：改過的檔、還沒 git add 的新檔、改名的檔記進 changed_files；diff 有改的那幾行；configs/ 不記；
    CRLF 檔的 diff 保留 \\r、寫成紀錄再讀回一樣；diff 不是 UTF-8 時報錯。
-3. source、note 必填、log 用的摘要；預設看的是專案根目錄。
+3. source、note 必填（續練那一筆也是）、續練一筆的欄位、log 用的摘要；預設看的是專案根目錄。
 4. 抓不到 commit：不是 git repo、還沒有 commit。
 """
 import re
@@ -16,7 +16,8 @@ import jax
 import pytest
 
 from example.results.run_dir import RunDir
-from example.results.record import PROJECT_ROOT, WATCHED_DIRS, current_run_info, new_record, record_summary
+from example.results.record import (PROJECT_ROOT, WATCHED_DIRS, current_run_info, new_record, new_resume_entry,
+                                    record_summary)
 
 
 class _RecordRun(RunDir):
@@ -103,6 +104,17 @@ def test_source_comes_before_diffs(repo):
 def test_note_is_required(repo, note):
     with pytest.raises(ValueError, match="note"):
         new_record(note, root=repo)
+    with pytest.raises(ValueError, match="note"):
+        new_resume_entry(note, 41, root=repo)
+
+
+def test_resume_entry(repo):
+    (repo / "salt" / "a.py").write_text("x = 2\n", encoding="utf-8")
+    entry, diff = new_resume_entry("修了 bug 後接著練", 41, root=repo)
+    assert list(entry) == ["from_epoch", "note", "commit", "changed_files", "jax", "device", "started", "command"]
+    assert (entry["from_epoch"], entry["note"]) == (41, "修了 bug 後接著練")
+    assert entry["changed_files"] == ["salt/a.py"]
+    assert "-x = 1\n+x = 2\n" in diff
 
 
 def test_summary_leaves_out_diffs(repo):

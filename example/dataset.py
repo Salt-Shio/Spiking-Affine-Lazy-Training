@@ -6,6 +6,7 @@ train、quant、eval 三份 config 的 data 節是同一種寫法（DataConfig�
 """
 from dataclasses import dataclass
 
+import jax
 import numpy as np
 
 from data.nmnist import INFO, load_split
@@ -54,9 +55,13 @@ class DataConfig:
         return tuple(split for split in SPLITS if getattr(self, split) is not None)
 
 
+@jax.tree_util.register_dataclass
 @dataclass(frozen=True, eq=False)
 class Samples:
-    """抽出來的樣本：salt 的輸入事件跟整數標籤，第 i 筆標籤是第 i 筆輸入事件的。"""
+    """抽出來的樣本：salt 的輸入事件跟整數標籤，第 i 筆標籤是第 i 筆輸入事件的。
+
+    是 JAX 的 pytree：epoch 迴圈用 jax.tree.map 取一批交給 train step，可以直接傳進編譯過的函式。
+    """
     events: InputEvents
     labels: np.ndarray   # (筆數,) int32
 

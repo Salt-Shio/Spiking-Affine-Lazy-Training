@@ -34,6 +34,17 @@ def new_record(note: str, *, source: str | os.PathLike | None = None, root: Path
     return record
 
 
+def new_resume_entry(note: str, from_epoch: int, *, root: Path = PROJECT_ROOT) -> tuple[dict, str]:
+    """train 續練一次記的一筆：from_epoch（從第幾個 epoch 接）、note，加上跟最上層同一組欄位；交回 (那一筆, diff)。
+    diff 由 TrainRun.add_resume_record 放進 diffs 的 resume_1、resume_2…。
+
+    note 不是字串、是空的時 raise ValueError；抓不到 commit 時 raise RuntimeError（見 current_run_info）。
+    """
+    check_note(note)
+    info, diff = current_run_info(root)
+    return {"from_epoch": from_epoch, "note": note, **info}, diff
+
+
 def check_note(note: str) -> None:
     """實驗理由必填：不是字串、空字串或只有空白時 raise ValueError。"""
     if not isinstance(note, str) or not note.strip():

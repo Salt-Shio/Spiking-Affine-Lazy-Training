@@ -7,8 +7,9 @@ TrainRun、QuantRun、EvalRun 繼承它，設定 entry、config_type，各加自
 """
 import os
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
-from typing import ClassVar, Self
+from typing import IO, ClassVar, Self
 
 from example.config import dump_yaml, load_yaml, read_config, to_dict
 
@@ -79,11 +80,17 @@ class RunDir:
 
 
 def _write_text(path: Path, text: str) -> None:
-    """先寫到同一個資料夾的暫存檔再改名蓋過 path：改名一步完成，寫到一半中斷時 path 原本的檔還在。"""
+    """文字檔（UTF-8、換行 LF）照 _write_atomically 寫出。"""
+    _write_atomically(path, lambda file: file.write(text))
+
+
+def _write_atomically(path: Path, write: Callable[[IO], None], *, binary: bool = False) -> None:
+    """write(file) 先寫到同一個資料夾的暫存檔，再改名蓋過 path：改名一步完成，寫到一半中斷時 path 原本的檔還在。
+    binary 時 file 是二進位檔，否則是 UTF-8、換行 LF 的文字檔。出錯時刪掉暫存檔再原樣丟出。"""
     handle, temp_path = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
     try:
-        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as file:
-            file.write(text)
+        with os.fdopen(handle, "wb") if binary else os.fdopen(handle, "w", encoding="utf-8", newline="\n") as file:
+            write(file)
         os.replace(temp_path, path)
     except BaseException:
         Path(temp_path).unlink(missing_ok=True)
