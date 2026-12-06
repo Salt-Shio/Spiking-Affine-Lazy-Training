@@ -22,5 +22,5 @@
 9. 存讀（第 7 項）（完成）
 10. example 基礎：資料集轉接、config 讀取、結果資料夾讀寫（三種結果共用的部分；TrainRun、QuantRun、EvalRun 在第 11、12 步）、log、執行紀錄（第 8、9、12 項）（完成）
 11. 訓練、train 入口（第 10、11 項）（完成）
-12. quant、eval 入口、eval 指標（第 11 項）
+12. quant、eval 入口、eval 指標（第 11 項）（完成）
 13. notebooks、viz（第 13 項）
