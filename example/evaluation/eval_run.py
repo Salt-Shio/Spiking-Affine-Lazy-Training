@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from example.evaluation.eval_config import EvalConfig
-from example.results.run_dir import RunDir, _write_text
+from example.results.run_dir import RunDir, write_text
 
 _FIXED_COLUMNS = ("sample", "label", "pred", "loss")
 
@@ -92,7 +92,7 @@ class EvalRun(RunDir):
             writer.writerow([str(i), str(predictions.labels[i]), str(predictions.preds[i]),
                              _float32_text(predictions.losses[i]),
                              *(_float32_text(score) for score in predictions.scores[i])])
-        _write_text(self.predictions_path, buffer.getvalue())
+        write_text(self.predictions_path, buffer.getvalue())
 
 
 def _header(n_classes: int) -> list[str]:

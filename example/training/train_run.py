@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from example.results.run_dir import RunDir, _write_atomically, _write_text
+from example.results.run_dir import RunDir, write_atomically, write_text
 from example.training.checkpoint import Checkpoint, load_checkpoint, read_completed_epochs, save_checkpoint
 from example.training.train_config import TrainConfig
 from salt.network import Network
@@ -91,7 +91,7 @@ class TrainRun(RunDir):
         writer = csv.writer(buffer, lineterminator="\n")
         writer.writerow(header)
         writer.writerows(rows)
-        _write_text(self.metrics_path, buffer.getvalue())
+        write_text(self.metrics_path, buffer.getvalue())
 
     # ---------- 模型檔 ----------
 
@@ -137,7 +137,7 @@ class TrainRun(RunDir):
 
     def save_checkpoint(self, checkpoint: Checkpoint) -> None:
         """存 checkpoint，蓋掉舊的：先寫暫存檔再改名，寫到一半當掉時舊的那份還在。格式見 example.training.checkpoint。"""
-        _write_atomically(self.checkpoint_path, lambda file: save_checkpoint(file, checkpoint), binary=True)
+        write_atomically(self.checkpoint_path, lambda file: save_checkpoint(file, checkpoint), binary=True)
 
     def load_checkpoint(self, network: Network, opt_state_template: Any) -> Checkpoint:
         """讀 checkpoint。沒有時 raise FileNotFoundError；對不上時見 example.training.checkpoint.load_checkpoint。"""

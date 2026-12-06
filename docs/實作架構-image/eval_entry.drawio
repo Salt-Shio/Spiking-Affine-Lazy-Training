@@ -18,7 +18,7 @@
         <mxCell id="ex_shared" value="&lt;b&gt;入口共用塊&lt;/b&gt;&lt;br&gt;全部" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="205" width="190" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="ex_results" value="&lt;b&gt;結果資料夾塊&lt;/b&gt;&lt;br&gt;RunDir、_write_text、new_record" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="ex_results" value="&lt;b&gt;結果資料夾塊&lt;/b&gt;&lt;br&gt;RunDir、write_text、new_record" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="265" width="190" height="50" as="geometry"/>
         </mxCell>
         <mxCell id="ex_saving" value="&lt;b&gt;saving 塊&lt;/b&gt;&lt;br&gt;load_any_model、SavedModel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">

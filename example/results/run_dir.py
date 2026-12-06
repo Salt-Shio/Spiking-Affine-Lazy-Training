@@ -3,7 +3,7 @@
 RunDir 放三種結果都有的：實際跑的 config、執行紀錄、log 的位置。檔名前面加入口名，例如 train_config.yaml、
 train_record.yaml、train.log：quant、eval 慣例放在 train 底下，同一棵樹裡不會有三份同名的檔；
 class 開錯資料夾時直接報找不到檔，不會把 quant 的 config 當 train config 讀。
-TrainRun、QuantRun、EvalRun 繼承它，設定 entry、config_type，各加自己的檔。
+TrainRun、QuantRun、EvalRun 繼承它，設定 entry、config_type，各加自己的檔，寫檔都經 write_text、write_atomically。
 """
 import os
 import tempfile
@@ -60,7 +60,7 @@ class RunDir:
         """寫出實際跑的 config。config 不是 config_type 的物件時 raise TypeError。"""
         if type(config) is not self.config_type:
             raise TypeError(f"{self.entry} 的 config 要是 {self.config_type.__name__}，拿到 {type(config).__name__}")
-        _write_text(self.config_path, dump_yaml(to_dict(config)))
+        write_text(self.config_path, dump_yaml(to_dict(config)))
 
     def record(self) -> dict:
         """執行紀錄 → dict。檔案不存在時 raise FileNotFoundError；內容不是「key: 值」的表時 raise ValueError。"""
@@ -71,7 +71,7 @@ class RunDir:
 
     def write_record(self, record: dict) -> None:
         """寫出執行紀錄，整份蓋過去（續練時讀回來、加一筆、整份寫回）。"""
-        _write_text(self.record_path, dump_yaml(record))
+        write_text(self.record_path, dump_yaml(record))
 
     def _existing(self, path: Path) -> Path:
         if not path.is_file():
@@ -79,12 +79,12 @@ class RunDir:
         return path
 
 
-def _write_text(path: Path, text: str) -> None:
-    """文字檔（UTF-8、換行 LF）照 _write_atomically 寫出。"""
-    _write_atomically(path, lambda file: file.write(text))
+def write_text(path: Path, text: str) -> None:
+    """文字檔（UTF-8、換行 LF）照 write_atomically 寫出。"""
+    write_atomically(path, lambda file: file.write(text))
 
 
-def _write_atomically(path: Path, write: Callable[[IO], None], *, binary: bool = False) -> None:
+def write_atomically(path: Path, write: Callable[[IO], None], *, binary: bool = False) -> None:
     """write(file) 先寫到同一個資料夾的暫存檔，再改名蓋過 path：改名一步完成，寫到一半中斷時 path 原本的檔還在。
     binary 時 file 是二進位檔，否則是 UTF-8、換行 LF 的文字檔。出錯時刪掉暫存檔再原樣丟出。"""
     handle, temp_path = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")

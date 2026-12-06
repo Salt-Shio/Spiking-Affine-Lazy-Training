@@ -17,7 +17,7 @@
 ![eval 入口塊](../實作架構-image/eval_entry.drawio.svg)
 
 - 對應系統架構.md 第 11 項的「eval 入口」「eval 的輸出」：eval config，評模型檔或量化模型檔，寫逐筆 csv。
-- 靠誰：checks 塊的 `check_int`；dataset 塊的 `DataConfig`、`check_dataset_match`、`load_samples`；config 塊的 `read_config`；入口共用塊（全部）；結果資料夾塊的 `RunDir`、`_write_text`、`new_record`；saving 塊的 `load_any_model`、`SavedModel`；run 塊的 `float_run_batches`、`int_run_batches`、`CapacityHandler`；network 塊的 `predict`、`NetworkOutput`；eval 指標塊的 `accuracy`、`sample_losses`。
+- 靠誰：checks 塊的 `check_int`；dataset 塊的 `DataConfig`、`check_dataset_match`、`load_samples`；config 塊的 `read_config`；入口共用塊（全部）；結果資料夾塊的 `RunDir`、`write_text`、`new_record`；saving 塊的 `load_any_model`、`SavedModel`；run 塊的 `float_run_batches`、`int_run_batches`、`CapacityHandler`；network 塊的 `predict`、`NetworkOutput`；eval 指標塊的 `accuracy`、`sample_losses`。
 - 塊裡共用：
   - `_run_scores`：浮點模型用模型檔裡的 chunk_size 跑浮點版整批跑，量化模型跑整數版，交回全部樣本的分數。
   - `_scores`：交給整批跑的每批計算，寫在模組層級，整批跑照函式物件留編譯結果。

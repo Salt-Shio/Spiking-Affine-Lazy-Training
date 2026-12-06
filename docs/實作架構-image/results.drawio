@@ -27,7 +27,7 @@
         <mxCell id="f_rundir" value="&lt;b&gt;RunDir&lt;/b&gt;&lt;br&gt;打開、建立結果資料夾" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="340" y="95" width="440" height="45" as="geometry"/>
         </mxCell>
-        <mxCell id="f_write" value="&lt;b&gt;_write_atomically、&lt;br&gt;_write_text&lt;/b&gt;&lt;br&gt;先寫暫存檔再改名" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="f_write" value="&lt;b&gt;write_atomically、&lt;br&gt;write_text&lt;/b&gt;&lt;br&gt;先寫暫存檔再改名" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="340" y="165" width="180" height="120" as="geometry"/>
         </mxCell>
         <mxCell id="f_cfg" value="&lt;b&gt;config、write_config&lt;/b&gt;&lt;br&gt;實際跑的 config" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
