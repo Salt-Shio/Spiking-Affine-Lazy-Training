@@ -4,7 +4,7 @@
   train 入口寫，quant、eval 入口、notebook 讀。
 - 量化模型檔：網路、每層的量化參數（含整份量化規格、最後用的暫存器寬度）。
   quant 入口寫，eval 入口、notebook、SALT-FPGA 讀。
-檔名、放哪由呼叫的人決定。
+eval 兩種都收：load_any_model 照檔裡記的種類讀。檔名、放哪由呼叫的人決定。
 
 檔案格式是 npz：
 - meta：一個 JSON 字串，放哪種檔、格式版本、網路；模型檔另放 chunk_size，量化模型檔另放每層的規格、暫存器寬度。
@@ -39,14 +39,17 @@ _PARAM_ARRAYS = ("weight_codes", "scales", "decay_table", "v_th")   # 量化參�
 @dataclass(frozen=True)
 class _FileKind:
     """一種檔在 meta 記的資訊。"""
-    version: int   # 格式版本：格式改了就加 1，讀到不認得的版本報錯
-    title: str     # 錯誤訊息裡的名字
-    loader: str    # 讀這種檔的函式，拿錯函式讀時提示該用哪個
+    version: int                  # 格式版本：格式改了就加 1，讀到不認得的版本報錯
+    title: str                    # 錯誤訊息裡的名字
+    loader: str                   # 讀這種檔的函式，拿錯函式讀時提示該用哪個
+    meta_keys: tuple[str, ...]    # meta 裡除了 kind、format_version 以外的欄位
 
 
 # meta 的 kind → 這種檔的資訊
-_FILE_KINDS = {"model": _FileKind(version=1, title="模型檔", loader="load_model"),
-               "quant_model": _FileKind(version=1, title="量化模型檔", loader="load_quant_model")}
+_FILE_KINDS = {"model": _FileKind(version=1, title="模型檔", loader="load_model",
+                                  meta_keys=("network", "chunk_sizes")),
+               "quant_model": _FileKind(version=1, title="量化模型檔", loader="load_quant_model",
+                                        meta_keys=("network", "specs", "register_bits"))}
 
 
 @dataclass(frozen=True, eq=False)
@@ -87,7 +90,12 @@ def load_model(path: str | os.PathLike) -> SavedModel:
     不是存讀寫的檔、是量化模型檔、格式版本不認得、種類名不認得、缺或多欄位時 raise ValueError；
     網路、權重、chunk_size 不合時照建網路、save_model 的檢查報錯。
     """
-    meta, arrays = _read(path, "model", meta_keys=("network", "chunk_sizes"))
+    _, meta, arrays = _read(path, ("model",))
+    return _model_from(meta, arrays)
+
+
+def _model_from(meta: dict, arrays: dict[str, np.ndarray]) -> SavedModel:
+    """模型檔的 meta、陣列 → SavedModel。"""
     network = _network_from_json(meta["network"])
     _check_keys("npz", arrays, [_array_key(name, "weights") for name in network.names])
     weights = _checked_weights(network, {name: arrays[_array_key(name, "weights")] for name in network.names})
@@ -125,7 +133,22 @@ def load_quant_model(path: str | os.PathLike) -> SavedQuantModel:
     不是存讀寫的檔、是模型檔、格式版本不認得、種類名不認得、缺或多欄位時 raise ValueError；
     網路、規格、量化參數不合時照建網路、QuantSpec、save_quant_model 的檢查報錯。
     """
-    meta, arrays = _read(path, "quant_model", meta_keys=("network", "specs", "register_bits"))
+    _, meta, arrays = _read(path, ("quant_model",))
+    return _quant_model_from(meta, arrays)
+
+
+def load_any_model(path: str | os.PathLike) -> SavedModel | SavedQuantModel:
+    """讀模型檔或量化模型檔，照檔裡記的種類交回 SavedModel 或 SavedQuantModel。
+    eval 入口評的模型兩種都收、看檔決定是浮點還是量化時用；檔只讀一次。
+
+    不是存讀寫的檔、記的種類不認得時 raise ValueError；其餘錯誤同 load_model、load_quant_model。
+    """
+    kind, meta, arrays = _read(path, tuple(_FILE_KINDS))
+    return _model_from(meta, arrays) if kind == "model" else _quant_model_from(meta, arrays)
+
+
+def _quant_model_from(meta: dict, arrays: dict[str, np.ndarray]) -> SavedQuantModel:
+    """量化模型檔的 meta、陣列 → SavedQuantModel。"""
     network = _network_from_json(meta["network"])
     specs, register_bits = meta["specs"], meta["register_bits"]
     network.check_layer_keys("specs", specs)
@@ -273,10 +296,11 @@ def _write(path: str | os.PathLike, kind: str, meta: dict, arrays: Mapping[str, 
         raise
 
 
-def _read(path: str | os.PathLike, kind: str, meta_keys: Iterable[str]) -> tuple[dict, dict[str, np.ndarray]]:
-    """讀 npz，檢查是哪種檔、格式版本、meta 的欄位，回傳 (meta, 其餘的陣列)。陣列全部讀進記憶體，讀完就關檔。
+def _read(path: str | os.PathLike, kinds: tuple[str, ...]) -> tuple[str, dict, dict[str, np.ndarray]]:
+    """讀 npz，檢查是哪種檔、格式版本、meta 的欄位，回傳 (哪種檔, meta, 其餘的陣列)。陣列全部讀進記憶體，讀完就關檔。
 
-    不是 npz、沒有 meta、是別種檔、格式版本不認得、meta 少了或多了欄位時 raise ValueError。
+    kinds: 收哪幾種檔（_FILE_KINDS 的 key）。
+    不是 npz、沒有 meta、種類不認得或不在 kinds 裡、格式版本不認得、meta 少了或多了欄位時 raise ValueError。
     """
     loaded = np.load(path, allow_pickle=False)
     if not isinstance(loaded, np.lib.npyio.NpzFile):
@@ -288,14 +312,15 @@ def _read(path: str | os.PathLike, kind: str, meta_keys: Iterable[str]) -> tuple
     meta = json.loads(arrays.pop(_META_KEY).item())
     if not isinstance(meta, dict):
         raise ValueError(f"{path} 的 {_META_KEY} 要是 JSON 物件，拿到 {type(meta).__name__}")
-    file_kind = _FILE_KINDS[kind]
-    if meta.get("kind") != kind:
-        other = _FILE_KINDS.get(meta.get("kind"))
-        if other is None:
-            raise ValueError(f"{path} 記的種類 {meta.get('kind')!r} 不認得，存讀寫的是 {list(_FILE_KINDS)}")
-        raise ValueError(f"{path} 是{other.title}，要用 {other.loader} 讀（{file_kind.loader} 讀的是{file_kind.title}）")
+    kind = meta.get("kind")
+    file_kind = _FILE_KINDS.get(kind) if isinstance(kind, str) else None
+    if file_kind is None:
+        raise ValueError(f"{path} 記的種類 {kind!r} 不認得，存讀寫的是 {list(_FILE_KINDS)}")
+    if kind not in kinds:   # 只會是只收一種的 load_model、load_quant_model：load_any_model 每種都收
+        expected = _FILE_KINDS[kinds[0]]
+        raise ValueError(f"{path} 是{file_kind.title}，要用 {file_kind.loader} 讀（{expected.loader} 讀的是{expected.title}）")
     if meta.get("format_version") != file_kind.version:
         raise ValueError(f"{path} 的格式版本是 {meta.get('format_version')!r}，"
                          f"這版 salt 只讀得懂{file_kind.title}第 {file_kind.version} 版")
-    _check_keys("meta", meta, ("kind", "format_version", *meta_keys))
-    return meta, arrays
+    _check_keys("meta", meta, ("kind", "format_version", *file_kind.meta_keys))
+    return kind, meta, arrays

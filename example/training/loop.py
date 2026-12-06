@@ -15,6 +15,7 @@ import jax
 import numpy as np
 
 from example.dataset import Samples
+from example.eval_metrics import accuracy
 from example.results.train_run import TrainRun
 from example.training.checkpoint import Checkpoint
 from example.training.monitor import dormant_frac, sample_losses, val_batch_stats
@@ -144,7 +145,7 @@ def epoch_val_values(val_parts: list[dict], labels) -> dict[str, float]:
     scores = np.concatenate([part["scores"] for part in val_parts])
     labels = np.asarray(labels)
     n_samples = len(labels)
-    values = {"val_accuracy": float(np.mean(np.asarray(predict(scores)) == labels)),
+    values = {"val_accuracy": accuracy(np.asarray(predict(scores)), labels),
               "val_loss": float(np.mean(sample_losses(scores, labels)))}
     for name in val_parts[0]["firing_rate_sum"]:
         values[f"{name}/val_firing_rate"] = float(sum(part["firing_rate_sum"][name] for part in val_parts) / n_samples)

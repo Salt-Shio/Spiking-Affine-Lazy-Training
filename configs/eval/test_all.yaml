@@ -1,0 +1,4 @@
+data:
+  max_events: 2000
+  test: {n_samples: 10000, seed: 0}
+batch_size: 16

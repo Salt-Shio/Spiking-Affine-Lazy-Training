@@ -12,10 +12,11 @@ import argparse
 import logging
 import os
 
-from example.config import dump_yaml, from_dict, load_yaml, read_config, to_dict
+from example.config import dump_yaml, read_config
 from example.dataset import check_dataset_match, load_samples
+from example.entry import reload_config, start_run
 from example.results.log import log_to
-from example.results.record import check_note, new_record, new_resume_entry, record_summary
+from example.results.record import check_note, new_record, new_resume_entry
 from example.results.train_run import TrainRun
 from example.startup import configure_process
 from example.training.loop import train_epochs
@@ -32,17 +33,10 @@ def run_train(cfg: TrainConfig, out_dir: str | os.PathLike, note: str) -> None:
     建結果資料夾之前的錯誤（config 不合、網路跟資料集對不上、note 空的、抓不到 commit、out_dir 已經存在）
     直接丟出，不留空資料夾；之後的錯誤先把 traceback 寫進 log 再丟出。
     """
-    if not isinstance(cfg, TrainConfig):
-        raise TypeError(f"cfg 要是 TrainConfig，拿到 {type(cfg).__name__}")
-    cfg = from_dict(load_yaml(dump_yaml(to_dict(cfg))), TrainConfig)
+    cfg = reload_config(cfg, TrainConfig)
     check_dataset_match(cfg.model)
     record = new_record(note)
-    run = TrainRun.create(out_dir)
-    run.write_config(cfg)
-    run.write_record(record)
-    with log_to(run.log_path):
-        logger.info("執行紀錄：\n%s", record_summary(record))
-        logger.info("網路：\n%s", cfg.model.summary())
+    with start_run(TrainRun, out_dir, cfg, record, cfg.model) as run:
         _train(run, cfg, resume=False)
 
 

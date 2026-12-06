@@ -10,6 +10,8 @@
    值不對（不經 make_quant_params 直接建的量化參數）；報錯時不寫檔。
 4. 讀的時候報錯：拿錯函式讀、記的種類不認得、格式版本不認得、種類名不認得、陣列或設定少了多了欄位、
    不是存讀寫的檔。
+5. 兩種都收的 load_any_model：照檔裡記的種類交回 SavedModel、SavedQuantModel，內容跟專用的函式讀的相同；
+   種類不認得、不是存讀寫的檔照樣報錯。
 """
 import json
 
@@ -24,7 +26,8 @@ from salt.layers.conv import ConvConfig
 from salt.layers.fc import FCConfig
 from salt.network import LayerCapacity, Network
 from salt.quant_params import FixedRegister, MeasuredRegister, QuantParams, QuantSpec, make_quant_params
-from salt.saving import load_model, load_quant_model, save_model, save_quant_model
+from salt.saving import (SavedModel, SavedQuantModel, load_any_model, load_model, load_quant_model, save_model,
+                         save_quant_model)
 
 INPUT_SHAPE = (1, 3, 3)
 WEIGHTS = {"conv1": np.asarray([[0.6, 0.2, 0.3, 0.8]], dtype=np.float32),
@@ -311,3 +314,31 @@ def test_load_files_not_from_saving(tmp_path):
     np.save(npy_path, np.zeros(3))
     with pytest.raises(ValueError, match="不是 npz 檔"):
         load_model(npy_path)
+
+
+# 5. 兩種都收的 load_any_model
+
+def test_load_any_model_by_kind(model_path, quant_model_path):
+    model = load_any_model(model_path)
+    assert type(model) is SavedModel
+    expected_model = load_model(model_path)
+    assert model.network == expected_model.network and model.chunk_sizes == expected_model.chunk_sizes
+    for name in NETWORK.names:
+        np.testing.assert_array_equal(model.weights[name], expected_model.weights[name])
+
+    quant_model = load_any_model(quant_model_path)
+    assert type(quant_model) is SavedQuantModel
+    expected_quant = load_quant_model(quant_model_path)
+    assert quant_model.network == expected_quant.network
+    for got, expected in zip(jax.tree.leaves(quant_model.params), jax.tree.leaves(expected_quant.params)):
+        np.testing.assert_array_equal(got, expected)
+
+
+def test_load_any_model_errors(model_path, tmp_path):
+    _rewrite(model_path, lambda meta: meta.update(kind="checkpoint"))
+    with pytest.raises(ValueError, match="記的種類 'checkpoint' 不認得"):
+        load_any_model(model_path)
+    npz_path = tmp_path / "other.npz"
+    np.savez(npz_path, weights=np.zeros(3))
+    with pytest.raises(ValueError, match="沒有 meta，不是存讀寫的檔"):
+        load_any_model(npz_path)

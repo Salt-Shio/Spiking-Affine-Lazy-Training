@@ -1,0 +1,9 @@
+data:
+  max_events: 2000
+  val: {n_samples: 2000, seed: 0}
+batch_size: 16
+
+layers:
+  conv1: {weight_bits: 7, granularity: per_channel, clip_percentile: 100.0, f_a: 6, f_V: 0, round_mode: round, overflow_mode: wrap, register: {type: measured, extra_bits: 0}}
+  conv2: {weight_bits: 7, granularity: per_channel, clip_percentile: 100.0, f_a: 6, f_V: 0, round_mode: round, overflow_mode: wrap, register: {type: measured, extra_bits: 0}}
+  out:   {weight_bits: 7, granularity: per_channel, clip_percentile: 100.0, f_a: 6, f_V: 0, round_mode: round, overflow_mode: wrap, register: {type: measured, extra_bits: 0}}
