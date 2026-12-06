@@ -17,12 +17,11 @@ import numpy as np
 from example.config import read_config
 from example.dataset import check_dataset_match, load_samples
 from example.entry import describe_sampling, parse_model_entry_args, reload_config, start_run
-from example.eval_config import EvalConfig
-from example.eval_metrics import accuracy
-from example.results.eval_run import EvalRun, Predictions
+from example.eval_metrics import accuracy, sample_losses
+from example.evaluation.eval_config import EvalConfig
+from example.evaluation.eval_run import EvalRun, Predictions
 from example.results.record import new_record
 from example.startup import configure_process
-from example.training.monitor import sample_losses
 from salt.decoders import predict
 from salt.events import InputEvents
 from salt.network import NetworkOutput

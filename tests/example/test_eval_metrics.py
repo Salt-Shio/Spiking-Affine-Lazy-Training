@@ -2,11 +2,14 @@
 
 1. 準確率：手算的例子；全對、全錯。
 2. 報錯：形狀不同、不是一維、沒有樣本、不是整數。
+3. 每筆 loss：分數一樣時是 ln 類別數，另一筆照 softmax 手算。
 """
+import math
+
 import numpy as np
 import pytest
 
-from example.eval_metrics import accuracy
+from example.eval_metrics import accuracy, sample_losses
 
 
 # ---------- 1. 準確率 ----------
@@ -30,3 +33,12 @@ def test_accuracy_hand_example():
 def test_accuracy_errors(preds, labels, error, match):
     with pytest.raises(error, match=match):
         accuracy(preds, labels)
+
+
+# ---------- 3. 每筆 loss ----------
+
+def test_sample_losses():
+    scores = np.array([[0.0, 0.0, 0.0], [math.log(2.0), 0.0, 0.0]], dtype=np.float32)
+    labels = np.array([1, 0])
+    # 第 1 筆分數都一樣：ln 3。第 2 筆 softmax 是 2/4、1/4、1/4，標籤 0：−ln(1/2)
+    np.testing.assert_allclose(sample_losses(scores, labels), [math.log(3.0), math.log(2.0)], rtol=1e-6)

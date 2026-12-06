@@ -1,4 +1,4 @@
-"""example/results/quant_run.py：quant 的結果資料夾。
+"""example/quantization/quant_run.py：quant 的結果資料夾。
 
 1. 檔名：quant_ 前綴，量化模型檔 quantized_model.npz。
 2. 量化模型檔：存了讀回相同；還沒存時報找不到檔。
@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 
 from example.dataset import DataConfig, SplitSampling
-from example.quant_config import QuantConfig
-from example.results.quant_run import QuantRun
-from example.results.train_run import TrainRun
+from example.quantization.quant_config import QuantConfig
+from example.quantization.quant_run import QuantRun
+from example.training.train_run import TrainRun
 from salt.decoders import MembraneRegression
 from salt.layers.conv import ConvConfig
 from salt.layers.fc import FCConfig

@@ -1,4 +1,4 @@
-"""example/results/eval_run.py：eval 的結果資料夾。
+"""example/evaluation/eval_run.py：eval 的結果資料夾。
 
 1. 檔名：eval_ 前綴，逐筆 csv eval_predictions.csv。
 2. 逐筆 csv：檔案內容照 sample、label、pred、loss、score_k 排，float32 寫最短的寫法（0.887 不寫成
@@ -9,7 +9,7 @@
 import numpy as np
 import pytest
 
-from example.results.eval_run import EvalRun, Predictions
+from example.evaluation.eval_run import EvalRun, Predictions
 
 PREDICTIONS = Predictions(labels=np.asarray([3, 7], dtype=np.int32), preds=np.asarray([3, 1], dtype=np.int32),
                           losses=np.asarray([0.887, 1.387], dtype=np.float32),

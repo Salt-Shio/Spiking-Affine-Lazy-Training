@@ -1,4 +1,4 @@
-"""訓練監測：從 forward 的結果算 loss、每層的 firing rate、每顆神經元 fire 幾次、dormant 比例。
+"""訓練監測：從 forward 的結果算每層的 firing rate、每顆神經元 fire 幾次、dormant 比例。
 
 train step 跟 val 共用同一份：fire 的統計在編譯過的函式裡從 forward 結果算出來，只有算好的數搬出 GPU。
 只算會 fire 的層：不 fire 的層（例如膜電位回歸的輸出層）沒有 fire，記了一直是 0。
@@ -12,7 +12,6 @@ from typing import NamedTuple
 import jax
 import jax.numpy as jnp
 import numpy as np
-import optax
 
 from salt.events import InputEvents
 from salt.network import Network, NetworkOutput
@@ -24,12 +23,6 @@ class LayerFires(NamedTuple):
     """一批樣本一層的 fire 統計。"""
     firing_rate: jax.Array   # (筆數,) float32，每筆的 firing rate
     fire_counts: jax.Array   # (筆數, 神經元數) float32，每筆每顆神經元 fire 幾次
-
-
-def sample_losses(scores, labels) -> jax.Array:
-    """每筆的 cross entropy：(筆數, 類別數) 的分數、(筆數,) 的整數標籤 → (筆數,)。
-    train step 取平均當 loss；val loss、eval 的逐筆 loss 也用它，算法跟訓練一樣。"""
-    return optax.softmax_cross_entropy_with_integer_labels(jnp.asarray(scores), jnp.asarray(labels))
 
 
 def layer_fires(network: Network, events: InputEvents, output: NetworkOutput) -> dict[str, LayerFires]:

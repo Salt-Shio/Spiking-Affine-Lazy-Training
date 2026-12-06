@@ -5,9 +5,8 @@
    「每筆 fire 加總 ÷（神經元數 × 這層輸入的真事件數）」手算；輸入沒有真事件時是 0；不 fire 的層不算。
    真的 forward：每筆 fire 加總等於這層的輸出 spike 數（需求量），fire 只算真的 spike。
 2. dormant：手算的次數列表；剛好 0.1 算 dormant；整層沒 fire 是 1.0。
-3. 每筆 loss：分數一樣時是 ln 類別數；val 的計算交出的東西。
+3. val 的計算交出的東西。
 """
-import math
 from types import SimpleNamespace
 
 import jax
@@ -15,7 +14,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from example.training.monitor import dormant_frac, layer_fires, sample_losses, val_batch_stats
+from example.training.monitor import dormant_frac, layer_fires, val_batch_stats
 from salt.decoders import MembraneRegression
 from salt.events import make_input_events
 from salt.layers.conv import ConvConfig
@@ -103,14 +102,7 @@ def test_dormant_frac_all_silent_and_bad_shape():
         dormant_frac(np.zeros((2, 3)))
 
 
-# ---------- 3. loss、val 的計算 ----------
-
-def test_sample_losses():
-    scores = np.array([[0.0, 0.0, 0.0], [math.log(2.0), 0.0, 0.0]], dtype=np.float32)
-    labels = np.array([1, 0])
-    # 第 1 筆分數都一樣：ln 3；第 2 筆 softmax 是 2/4、1/4、1/4，標籤 0：−ln(1/2)
-    np.testing.assert_allclose(sample_losses(scores, labels), [math.log(3.0), math.log(2.0)], rtol=1e-6)
-
+# ---------- 3. val 的計算 ----------
 
 def test_val_batch_stats():
     events = SimpleNamespace(n_real_events=jnp.array([20, 10]))

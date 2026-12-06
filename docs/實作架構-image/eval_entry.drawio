@@ -1,6 +1,6 @@
 <mxfile host="drawio">
   <diagram id="eval_entry" name="eval 入口塊">
-    <mxGraphModel dx="1470" dy="640" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1470" pageHeight="640" math="0" shadow="0">
+    <mxGraphModel dx="1470" dy="660" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1470" pageHeight="660" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -18,7 +18,7 @@
         <mxCell id="ex_shared" value="&lt;b&gt;入口共用塊&lt;/b&gt;&lt;br&gt;全部" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="205" width="190" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="ex_results" value="&lt;b&gt;結果資料夾塊&lt;/b&gt;&lt;br&gt;EvalRun、Predictions、new_record" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="ex_results" value="&lt;b&gt;結果資料夾塊&lt;/b&gt;&lt;br&gt;RunDir、_write_text、new_record" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="265" width="190" height="50" as="geometry"/>
         </mxCell>
         <mxCell id="ex_saving" value="&lt;b&gt;saving 塊&lt;/b&gt;&lt;br&gt;load_any_model、SavedModel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
@@ -30,23 +30,26 @@
         <mxCell id="ex_network" value="&lt;b&gt;network 塊&lt;/b&gt;&lt;br&gt;predict、NetworkOutput" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="445" width="190" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="ex_training" value="&lt;b&gt;訓練塊&lt;/b&gt;&lt;br&gt;sample_losses" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="ex_metrics" value="&lt;b&gt;eval 指標塊&lt;/b&gt;&lt;br&gt;accuracy、sample_losses" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="505" width="190" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="ex_metrics" value="&lt;b&gt;eval 指標塊&lt;/b&gt;&lt;br&gt;accuracy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="20" y="565" width="190" height="50" as="geometry"/>
-        </mxCell>
 
-        <mxCell id="g_e" value="eval 入口塊（example/eval_config.py、example/eval.py）" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="g_e" value="eval 入口塊（example/eval.py、example/evaluation/）" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="290" y="20" width="800" height="600" as="geometry"/>
         </mxCell>
 
         <!-- eval_config.py -->
         <mxCell id="g_ecfg" value="eval_config.py" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="320" y="60" width="740" height="100" as="geometry"/>
+          <mxGeometry x="320" y="60" width="360" height="100" as="geometry"/>
         </mxCell>
-        <mxCell id="c_ecfg" value="&lt;b&gt;EvalConfig&lt;/b&gt;&lt;br&gt;data、batch_size；data 剛好一個 split" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="340" y="95" width="700" height="50" as="geometry"/>
+        <mxCell id="c_ecfg" value="&lt;b&gt;EvalConfig&lt;/b&gt;&lt;br&gt;data、batch_size，data 剛好寫一個 split" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="95" width="320" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="g_erun" value="eval_run.py" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="60" width="360" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_erun" value="&lt;b&gt;EvalRun、Predictions&lt;/b&gt;&lt;br&gt;逐筆 csv 的路徑、寫讀" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="720" y="95" width="320" height="50" as="geometry"/>
         </mxCell>
 
         <!-- eval.py -->
@@ -67,7 +70,7 @@
         </mxCell>
 
         <!-- 誰用 -->
-        <mxCell id="ex_owner" value="&lt;b&gt;結果資料夾塊&lt;/b&gt;&lt;br&gt;EvalRun" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="ex_owner" value="&lt;b&gt;notebook&lt;/b&gt;&lt;br&gt;讀 eval 結果" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="1250" y="95" width="200" height="50" as="geometry"/>
         </mxCell>
         <mxCell id="ex_cli" value="&lt;b&gt;命令列&lt;/b&gt;&lt;br&gt;python -m example.eval" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
@@ -78,42 +81,45 @@
         </mxCell>
 
         <!-- 靠誰 → 塊：水平直線 -->
-        <mxCell id="e_checks" value="欄位範圍" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.05;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_checks" target="g_e">
+        <mxCell id="e_checks" value="欄位範圍" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.0500;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_checks" target="g_e">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_dataset" value="data 節、比對、抽樣" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.15;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_dataset" target="g_e">
+        <mxCell id="e_dataset" value="data 節、比對、抽樣" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.1500;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_dataset" target="g_e">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_config" value="讀 YAML" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.25;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_config" target="g_e">
+        <mxCell id="e_config" value="讀 YAML" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.2500;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_config" target="g_e">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_shared" value="共用步驟" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.35;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_shared" target="g_e">
+        <mxCell id="e_shared" value="共用步驟" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.3500;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_shared" target="g_e">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_results" value="資料夾、逐筆 csv" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.45;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_results" target="g_e">
+        <mxCell id="e_results" value="資料夾、紀錄、寫檔" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.4500;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_results" target="g_e">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_saving" value="讀其中一種模型檔" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.55;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_saving" target="g_e">
+        <mxCell id="e_saving" value="讀其中一種模型檔" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5500;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_saving" target="g_e">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_run" value="整批跑" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.65;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_run" target="g_e">
+        <mxCell id="e_run" value="整批跑" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.6500;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_run" target="g_e">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_network" value="預測、分數" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.75;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_network" target="g_e">
+        <mxCell id="e_network" value="預測、分數" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.7500;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_network" target="g_e">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_training" value="逐筆 loss" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.85;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_training" target="g_e">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_metrics" value="準確率" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.95;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_metrics" target="g_e">
+        <mxCell id="e_metrics" value="準確率、逐筆 loss" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.8500;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_metrics" target="g_e">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
 
         <!-- 塊裡 -->
-        <mxCell id="e_cfg_run" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="c_ecfg" target="f_run">
+        <mxCell id="e_cfg_run" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="c_erun" target="f_run">
           <mxGeometry relative="1" as="geometry">
             <Array as="points"><mxPoint x="1050" y="120"/><mxPoint x="1050" y="350"/></Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cfg_c_erun" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c_ecfg" target="c_erun">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_cfg_run_left" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c_ecfg" target="f_run">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="330" y="120"/><mxPoint x="330" y="350"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="e_main_run" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="f_main" target="f_run">
           <mxGeometry relative="1" as="geometry"/>
@@ -126,7 +132,7 @@
         </mxCell>
 
         <!-- 塊 → 誰用 -->
-        <mxCell id="e_owner" value="EvalConfig" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.1667;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_e" target="ex_owner">
+        <mxCell id="e_owner" value="EvalRun、Predictions" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.1667;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_e" target="ex_owner">
           <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
         </mxCell>
         <mxCell id="e_cli" value="main" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.3833;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_e" target="ex_cli">

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from example.eval_config import EvalConfig
+from example.evaluation.eval_config import EvalConfig
 from example.results.run_dir import RunDir, _write_text
 
 _FIXED_COLUMNS = ("sample", "label", "pred", "loss")

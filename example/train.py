@@ -17,10 +17,10 @@ from example.dataset import check_dataset_match, load_samples
 from example.entry import reload_config, start_run
 from example.results.log import log_to
 from example.results.record import check_note, new_record, new_resume_entry
-from example.results.train_run import TrainRun
 from example.startup import configure_process
 from example.training.loop import train_epochs
 from example.training.train_config import TrainConfig
+from example.training.train_run import TrainRun
 
 # 名字寫死，不用 __name__：python -m example.train 執行時 __name__ 是 "__main__"，不在 log_to 開到 info 的
 # salt、example 底下，執行紀錄、網路形狀表這些 info 訊息會被丟掉

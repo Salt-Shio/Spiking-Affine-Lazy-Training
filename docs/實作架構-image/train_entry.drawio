@@ -15,10 +15,10 @@
         <mxCell id="ex_dataset" value="&lt;b&gt;dataset 塊&lt;/b&gt;&lt;br&gt;check_dataset_match、&lt;br&gt;load_samples" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="205" width="190" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="ex_results" value="&lt;b&gt;結果資料夾塊&lt;/b&gt;&lt;br&gt;TrainRun、new_record、&lt;br&gt;new_resume_entry、check_note、&lt;br&gt;log_to" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="ex_results" value="&lt;b&gt;結果資料夾塊&lt;/b&gt;&lt;br&gt;new_record、new_resume_entry、&lt;br&gt;check_note、log_to" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="275" width="190" height="80" as="geometry"/>
         </mxCell>
-        <mxCell id="ex_training" value="&lt;b&gt;訓練塊&lt;/b&gt;&lt;br&gt;TrainConfig、train_epochs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="ex_training" value="&lt;b&gt;訓練塊&lt;/b&gt;&lt;br&gt;TrainConfig、TrainRun、&lt;br&gt;train_epochs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="365" width="190" height="45" as="geometry"/>
         </mxCell>
 
@@ -64,7 +64,7 @@
         <mxCell id="e_results" value="資料夾、紀錄、log" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.7375;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_results" target="g_entry">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_training" value="config 型別、訓練" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.9188;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_training" target="g_entry">
+        <mxCell id="e_training" value="config 型別、&lt;br&gt;結果資料夾、訓練" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.9188;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_training" target="g_entry">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
 

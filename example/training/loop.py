@@ -15,12 +15,12 @@ import jax
 import numpy as np
 
 from example.dataset import Samples
-from example.eval_metrics import accuracy
-from example.results.train_run import TrainRun
+from example.eval_metrics import accuracy, sample_losses
 from example.training.checkpoint import Checkpoint
-from example.training.monitor import dormant_frac, sample_losses, val_batch_stats
+from example.training.monitor import dormant_frac, val_batch_stats
 from example.training.step import FIRE_COUNTS, make_train_step
 from example.training.train_config import TrainConfig, build_optimizer
+from example.training.train_run import TrainRun
 from salt.decoders import predict
 from salt.run.batches import float_run_batches
 from salt.run.capacity import CapacityHandler

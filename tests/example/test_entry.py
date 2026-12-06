@@ -12,8 +12,8 @@ import pytest
 
 from example.dataset import DataConfig, SplitSampling
 from example.entry import describe_sampling, parse_model_entry_args, reload_config, start_run
-from example.eval_config import EvalConfig
-from example.results.eval_run import EvalRun
+from example.evaluation.eval_config import EvalConfig
+from example.evaluation.eval_run import EvalRun
 from example.training.train_config import TrainConfig
 from salt.decoders import MembraneRegression
 from salt.layers.fc import FCConfig

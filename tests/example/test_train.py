@@ -25,11 +25,11 @@ import example.train as train_entry
 from example.config import dump_yaml, to_dict
 from example.dataset import DataConfig, SplitSampling
 from example.results.record import PROJECT_ROOT
-from example.results.train_run import TrainRun
 from example.startup import configure_process
 from example.training.loop import run_keys
 from example.training.train_config import (AdamW, CosineLR, RecordSettings, TrainConfig, TrainSettings,
                                            build_optimizer)
+from example.training.train_run import TrainRun
 from salt.decoders import MembraneRegression
 from salt.layers.conv import ConvConfig
 from salt.layers.fc import FCConfig

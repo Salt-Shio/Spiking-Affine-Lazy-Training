@@ -1,6 +1,6 @@
 <mxfile host="drawio">
   <diagram id="results" name="結果資料夾塊">
-    <mxGraphModel dx="1470" dy="1080" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1470" pageHeight="1080" math="0" shadow="0">
+    <mxGraphModel dx="1470" dy="700" grid="1" gridSize="5" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1470" pageHeight="700" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -15,21 +15,9 @@
         <mxCell id="ex_git" value="&lt;b&gt;git 指令&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="20" y="448" width="190" height="45" as="geometry"/>
         </mxCell>
-        <mxCell id="ex_training" value="&lt;b&gt;訓練塊&lt;/b&gt;&lt;br&gt;TrainConfig、checkpoint 存讀" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="20" y="655" width="190" height="50" as="geometry"/>
-        </mxCell>
-        <mxCell id="ex_saving" value="&lt;b&gt;saving 塊&lt;/b&gt;&lt;br&gt;save_model、load_model、&lt;br&gt;save_quant_model、&lt;br&gt;load_quant_model" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="20" y="720" width="190" height="120" as="geometry"/>
-        </mxCell>
-        <mxCell id="ex_quantcfg" value="&lt;b&gt;quant 入口塊&lt;/b&gt;&lt;br&gt;QuantConfig" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="20" y="860" width="190" height="45" as="geometry"/>
-        </mxCell>
-        <mxCell id="ex_evalcfg" value="&lt;b&gt;eval 入口塊&lt;/b&gt;&lt;br&gt;EvalConfig" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="20" y="960" width="190" height="45" as="geometry"/>
-        </mxCell>
 
         <mxCell id="g_results" value="結果資料夾塊（example/results/）" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=10;fontSize=14;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="290" y="20" width="800" height="1040" as="geometry"/>
+          <mxGeometry x="290" y="20" width="800" height="640" as="geometry"/>
         </mxCell>
 
         <!-- run_dir.py -->
@@ -75,40 +63,13 @@
         </mxCell>
 
         <!-- train_run.py -->
-        <mxCell id="g_trainrun" value="train_run.py" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="320" y="650" width="480" height="120" as="geometry"/>
-        </mxCell>
-        <mxCell id="f_trainrun" value="&lt;b&gt;TrainRun&lt;/b&gt;&lt;br&gt;指標 csv、模型檔、checkpoint、續練紀錄" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="350" y="690" width="430" height="60" as="geometry"/>
-        </mxCell>
 
         <!-- quant_run.py -->
-        <mxCell id="g_quantrun" value="quant_run.py" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="320" y="790" width="480" height="110" as="geometry"/>
-        </mxCell>
-        <mxCell id="f_quantrun" value="&lt;b&gt;QuantRun&lt;/b&gt;&lt;br&gt;量化模型檔" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="350" y="830" width="430" height="50" as="geometry"/>
-        </mxCell>
 
         <!-- eval_run.py -->
-        <mxCell id="g_evalrun" value="eval_run.py" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;align=left;spacingLeft=10;fontSize=13;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="320" y="920" width="480" height="120" as="geometry"/>
-        </mxCell>
-        <mxCell id="f_evalrun" value="&lt;b&gt;EvalRun、Predictions&lt;/b&gt;&lt;br&gt;逐筆 csv" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="350" y="960" width="430" height="55" as="geometry"/>
-        </mxCell>
 
         <mxCell id="file_dir" value="&lt;b&gt;結果資料夾&lt;/b&gt;&lt;br&gt;&amp;lt;入口&amp;gt;_config.yaml&lt;br&gt;&amp;lt;入口&amp;gt;_record.yaml&lt;br&gt;&amp;lt;入口&amp;gt;.log" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="860" y="165" width="200" height="460" as="geometry"/>
-        </mxCell>
-        <mxCell id="file_train" value="&lt;b&gt;train 結果資料夾&lt;/b&gt;&lt;br&gt;train_metrics.csv&lt;br&gt;train_checkpoint.npz&lt;br&gt;train_weights/" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="860" y="665" width="200" height="90" as="geometry"/>
-        </mxCell>
-        <mxCell id="file_quant" value="&lt;b&gt;quant 結果資料夾&lt;/b&gt;&lt;br&gt;quantized_model.npz" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="860" y="825" width="200" height="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="file_eval" value="&lt;b&gt;eval 結果資料夾&lt;/b&gt;&lt;br&gt;eval_predictions.csv" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="860" y="957.5" width="200" height="60" as="geometry"/>
         </mxCell>
 
         <!-- 誰用 -->
@@ -118,14 +79,8 @@
         <mxCell id="ex_nb" value="&lt;b&gt;notebook&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="1250" y="498" width="200" height="45" as="geometry"/>
         </mxCell>
-        <mxCell id="ex_loop" value="&lt;b&gt;訓練塊&lt;/b&gt;&lt;br&gt;epoch 迴圈" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1250" y="695" width="200" height="50" as="geometry"/>
-        </mxCell>
-        <mxCell id="ex_quant" value="&lt;b&gt;quant 入口塊&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1250" y="832.5" width="200" height="45" as="geometry"/>
-        </mxCell>
-        <mxCell id="ex_eval" value="&lt;b&gt;eval 入口塊&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="1250" y="965" width="200" height="45" as="geometry"/>
+        <mxCell id="ex_runs" value="&lt;b&gt;訓練塊、quant 入口塊、&lt;br&gt;eval 入口塊&lt;/b&gt;&lt;br&gt;TrainRun、QuantRun、EvalRun" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="295" width="200" height="60" as="geometry"/>
         </mxCell>
 
         <!-- 靠誰 → 塊：水平直線 -->
@@ -136,21 +91,6 @@
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
         <mxCell id="e_git" value="commit、改動" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.7395;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_git" target="g_record">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_training" value="型別、checkpoint 格式" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.25;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_training" target="g_trainrun">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_saving_train" value="模型檔格式" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.25;entryX=0;entryY=0.8333;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_saving" target="g_trainrun">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_saving_quant" value="量化模型檔格式" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.75;entryX=0;entryY=0.1818;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_saving" target="g_quantrun">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_quantcfg" value="config 型別" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.8409;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_quantcfg" target="g_quantrun">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_evalcfg" value="config 型別" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5208;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="ex_evalcfg" target="g_evalrun">
           <mxGeometry relative="1" as="geometry"><mxPoint x="-8" y="-2" as="offset"/></mxGeometry>
         </mxCell>
 
@@ -167,21 +107,6 @@
         <mxCell id="e_info_resume" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.7778;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_info" target="f_resume">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e_rundir_trainrun" value="繼承" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=#f5f5f5;" edge="1" parent="1" source="f_rundir" target="f_trainrun">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points"><mxPoint x="330" y="117.5"/><mxPoint x="330" y="720"/></Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e_rundir_quantrun" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_rundir" target="f_quantrun">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points"><mxPoint x="330" y="117.5"/><mxPoint x="330" y="855"/></Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e_rundir_evalrun" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="f_rundir" target="f_evalrun">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points"><mxPoint x="330" y="117.5"/><mxPoint x="330" y="987.5"/></Array>
-          </mxGeometry>
-        </mxCell>
         <mxCell id="e_cfg_file" value="寫讀" style="edgeStyle=none;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.0543;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="f_cfg" target="file_dir">
           <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
         </mxCell>
@@ -191,31 +116,16 @@
         <mxCell id="e_log_file" value="寫 log" style="edgeStyle=none;html=1;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.913;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="f_logto" target="file_dir">
           <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_trainrun_file" value="寫讀" style="edgeStyle=none;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.6111;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="f_trainrun" target="file_train">
-          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_quantrun_file" value="寫讀" style="edgeStyle=none;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="f_quantrun" target="file_quant">
-          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_evalrun_file" value="寫讀" style="edgeStyle=none;html=1;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="f_evalrun" target="file_eval">
-          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
-        </mxCell>
 
         <!-- 塊 → 誰用：水平直線 -->
-        <mxCell id="e_entry" value="建資料夾、寫檔、掛 log" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.0774;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_entry">
+        <mxCell id="e_entry" value="建資料夾、寫檔、掛 log" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.1258;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_entry">
           <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_nb" value="讀 config、紀錄、結果" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.4812;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_nb">
+        <mxCell id="e_nb" value="讀 config、紀錄" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.7820;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_nb">
           <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
         </mxCell>
-        <mxCell id="e_loop" value="寫 csv、模型檔、checkpoint" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.6731;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_loop">
-          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_quant" value="存量化模型檔" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.8029;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_quant">
-          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e_eval" value="寫逐筆 csv" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.9303;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_eval">
-          <mxGeometry relative="1" as="geometry"><mxPoint y="-2" as="offset"/></mxGeometry>
+        <mxCell id="e_runs" value="RunDir 繼承、寫檔" style="edgeStyle=none;html=1;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.4766;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=none;verticalAlign=bottom;" edge="1" parent="1" source="g_results" target="ex_runs">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="0" y="-2" as="offset"/></mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

@@ -24,10 +24,10 @@ import pytest
 import example.eval as eval_entry
 from example.config import dump_yaml, to_dict
 from example.dataset import DataConfig, SplitSampling, load_samples
-from example.eval_config import EvalConfig
-from example.results.eval_run import EvalRun
+from example.eval_metrics import sample_losses
+from example.evaluation.eval_config import EvalConfig
+from example.evaluation.eval_run import EvalRun
 from example.results.record import PROJECT_ROOT
-from example.training.monitor import sample_losses
 from salt.decoders import MembraneRegression, predict
 from salt.layers.conv import ConvConfig
 from salt.layers.fc import FCConfig

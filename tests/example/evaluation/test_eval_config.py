@@ -1,4 +1,4 @@
-"""example/eval_config.py：eval config。
+"""example/evaluation/eval_config.py：eval config。
 
 1. 讀寫：configs/eval/ 的 test_all.yaml、val_2000.yaml 讀成 EvalConfig；寫出再讀回相等。
 2. data 節剛好一個 split，train、val、test 都收；batch_size 必填、範圍。
@@ -9,9 +9,9 @@ import pytest
 
 from example.config import dump_yaml, from_dict, load_yaml, read_config, to_dict
 from example.dataset import DataConfig, SplitSampling
-from example.eval_config import EvalConfig
+from example.evaluation.eval_config import EvalConfig
 
-EVAL_CONFIGS = Path(__file__).resolve().parents[2] / "configs" / "eval"
+EVAL_CONFIGS = Path(__file__).resolve().parents[3] / "configs" / "eval"
 
 
 # ---------- 1. 讀寫 ----------

@@ -17,8 +17,8 @@ import jax
 from example.config import read_config
 from example.dataset import check_dataset_match, load_samples
 from example.entry import describe_sampling, parse_model_entry_args, reload_config, start_run
-from example.quant_config import QuantConfig
-from example.results.quant_run import QuantRun
+from example.quantization.quant_config import QuantConfig
+from example.quantization.quant_run import QuantRun
 from example.results.record import new_record
 from example.startup import configure_process
 from salt.network import Network

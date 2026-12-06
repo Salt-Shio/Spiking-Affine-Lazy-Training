@@ -10,7 +10,7 @@
 from collections.abc import Mapping
 from pathlib import Path
 
-from example.quant_config import QuantConfig
+from example.quantization.quant_config import QuantConfig
 from example.results.run_dir import RunDir
 from salt.network import Network
 from salt.quant_params import QuantParams

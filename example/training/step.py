@@ -15,7 +15,8 @@ import jax.numpy as jnp
 import optax
 
 from example.dataset import Samples
-from example.training.monitor import layer_fires, sample_losses
+from example.eval_metrics import sample_losses
+from example.training.monitor import layer_fires
 from salt.network import Network
 
 FIRE_COUNTS = "fire_counts"   # metrics 裡每顆神經元 fire 次數的指標名，epoch 迴圈把它換成 dormant 比例

@@ -1,4 +1,4 @@
-"""example/results/train_run.py：train 的結果資料夾。
+"""example/training/train_run.py：train 的結果資料夾。
 
 1. 檔名：train_ 前綴、權重在 train_weights/、快照補零到 3 位，超過 999 照數字排。
 2. 指標 csv：一列一列加、讀回完全相同的數；欄位不同報錯（多、少、順序）；第一欄要是 epoch；續練刪掉多的列。
@@ -11,8 +11,8 @@ import numpy as np
 import optax
 import pytest
 
-from example.results.train_run import TrainRun
 from example.training.checkpoint import Checkpoint
+from example.training.train_run import TrainRun
 from salt.decoders import MembraneRegression
 from salt.layers.conv import ConvConfig
 from salt.layers.fc import FCConfig

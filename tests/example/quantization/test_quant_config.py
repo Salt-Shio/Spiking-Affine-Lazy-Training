@@ -1,4 +1,4 @@
-"""example/quant_config.py：quant config。
+"""example/quantization/quant_config.py：quant config。
 
 1. 讀寫：configs/quant/b7_fa6_fv0.yaml 讀成 QuantConfig；寫出再讀回相等；register 寫成 {type: …}；
    全部 fixed、不寫 data、batch_size 的 config 寫出時也不出現這兩個 key。
@@ -13,10 +13,10 @@ import pytest
 
 from example.config import dump_yaml, from_dict, load_yaml, read_config, to_dict
 from example.dataset import DataConfig, SplitSampling
-from example.quant_config import QuantConfig
+from example.quantization.quant_config import QuantConfig
 from salt.quant_params import FixedRegister, MeasuredRegister, QuantSpec
 
-B7 = Path(__file__).resolve().parents[2] / "configs" / "quant" / "b7_fa6_fv0.yaml"
+B7 = Path(__file__).resolve().parents[3] / "configs" / "quant" / "b7_fa6_fv0.yaml"
 VAL = DataConfig(max_events=2000, val=SplitSampling(2000, 0))
 
 

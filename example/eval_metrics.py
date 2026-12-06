@@ -1,8 +1,20 @@
-"""eval 指標：從逐筆結果（每筆的預測、標籤）算統計。eval 印進 log、訓練時的 val 都用這一份。
+"""eval 指標：從逐筆結果（每筆的分數、預測、標籤）算統計。訓練、val、eval 都用這一份，算法只有一種。
 
 只放兩處以上共用的：只有一本 notebook 用的統計寫在那本，第二處要用時再搬進來。
 """
+import jax
+import jax.numpy as jnp
 import numpy as np
+import optax
+
+
+def sample_losses(scores, labels) -> jax.Array:
+    """每筆的 cross entropy：(筆數, 類別數) 的分數、(筆數,) 的整數標籤 → (筆數,)。
+
+    train step 取平均當 loss，要對它求梯度，所以是 jax 的函式。val loss、eval 的逐筆 loss 也用它。
+    訓練要加別的項（例如正則化）時加在 train step，不改這裡，評的 loss 才一直是單純的 cross entropy。
+    """
+    return optax.softmax_cross_entropy_with_integer_labels(jnp.asarray(scores), jnp.asarray(labels))
 
 
 def accuracy(preds, labels) -> float:

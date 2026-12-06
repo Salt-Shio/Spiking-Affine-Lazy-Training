@@ -22,8 +22,8 @@ import pytest
 import example.quant as quant_entry
 from example.config import dump_yaml, to_dict
 from example.dataset import DataConfig, SplitSampling, load_samples
-from example.quant_config import QuantConfig
-from example.results.quant_run import QuantRun
+from example.quantization.quant_config import QuantConfig
+from example.quantization.quant_run import QuantRun
 from example.results.record import PROJECT_ROOT
 from salt.decoders import MembraneRegression
 from salt.layers.conv import ConvConfig
