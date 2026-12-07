@@ -12,9 +12,6 @@
 - 不 import 入口，理由見下面「掃參數」。
 - notebook 照常 commit，輸出（含圖）一起進 git，不用 nbstripout。git 歷史留著每次 commit 時的圖。
   - 代價：程式沒改、只重跑也會產生 diff；某幾個 run 的圖會跟著 notebook 進 git（experiments/ 照樣不進，第 12 項）。
-- 跟舊專案不同：
-  - 舊的已定「圖只顯示、不存檔」卻沒照做：2 本把 7 張圖存進 train 結果資料夾，檔名只帶 epoch（例 `channel_spike_stats_epoch59.png`），換成 val 的樣本再跑會蓋掉同名的檔。
-  - 3 本 import 一支命令列腳本，拿它讀某個 epoch 的權重、重建資料、重跑。
 
 **載入資料、讀結果**（往 example 的箭頭）
 
@@ -34,10 +31,6 @@
   - 理由：notebook 照 `fold_in`（第 10 項）自己再寫一份，seed 怎麼分、epoch 從 0 還是 1 算、尾巴怎麼丟，有一處不同就算出另一個看起來正常的順序，不報錯。
   - epoch 編號跟指標 csv 的 `epoch` 欄、權重快照的檔名一樣，第 1 個 epoch 是 1。
 - 代價：之後改了 data 的抽樣或打亂的程式，舊結果資料夾重建出來的會是別的樣本，不報錯（同第 11 項逐筆 csv 不記檔名的代價）。要對回當時，用執行紀錄的 commit。
-- 跟舊專案不同：
-  - 「重建訓練時第 N 筆」寫在一支命令列腳本裡、只支援 train，notebook import 它。
-  - 其他 notebook 各自從 config 快照的平鋪欄位（`train_size`、`seed_train`…）重建資料。
-  - 讀權重有 3 個函式。
 
 **跑網路、看軌跡**（往 salt 的箭頭）
 
@@ -74,7 +67,6 @@
   - 同 scikit-learn `GridSearchCV` 預設 `refit=True`（搜完用最好的參數再跑一次）。它們重跑是為了用更多資料；這裡的價值只在可重現跟順便檢查。
   - notebook 裡把每組的量化參數留在 dict、拿前幾名深入看（逐筆比較、查溢位）可以，只是不存成正式檔。
 - salt 的量化轉換給一個函式（第 6 項）：quant 入口跟 notebook 都呼叫它。量寬度的步驟（measured 先開 30 位元、fixed 當條件、加 extra_bits）只寫一份；notebook 自己串轉換、量寬度、建量化參數三步，漏一步不報錯，掃出來的跟 quant 入口跑同一組規格時對不上。
-- 跟舊專案不同：舊的兩本 notebook 自己組規格、自己分批跑、自己判斷容量出界；其中一本用浮點版記軌跡估寬度，準確率只用 30 筆 val。
 
 **viz、共用的統計**
 
@@ -92,4 +84,3 @@
 - matplotlib 只出現在 viz 跟 notebook：salt 只用 jax、numpy；example 的入口不畫圖（第 11 項），也不用。
 - 新的 viz 一開始只放中文字型設定（matplotlib 預設字型沒有中文字）：舊的 viz 照「兩本以上」數，只有它符合（4 本 notebook 用）。訓練曲線、channel 網格、軌跡動畫、時間重取樣各只有一本用，寫進那本；第二本要用時再搬進 viz。
   - 代價：舊的軌跡動畫、時間重取樣有測試，寫進 notebook 就沒有測試。畫錯只影響畫面，不影響結果。
-
