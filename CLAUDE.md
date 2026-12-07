@@ -1,11 +1,11 @@
-# Spiking-Affine-Lazy-Training-refactor
+# Spiking-Affine-Lazy-Training
 
 寫給在這個專案工作的 agent，只放這個專案特有、每次都要知道的事。怎麼跟使用者溝通在全域規則跟記憶檔；定案的設計在 `docs/系統架構.md`；什麼時候定了什麼看 `git log`。
 
 ## 背景
 
-- SALT-FPGA（`D:\Project\SALT-FPGA`，在 FPGA 上跑 SNN 推論的硬體）的訓練端，**從頭重寫**。library 叫 salt，開發者那一側叫 example（系統架構.md「名字」）。
-- 舊專案 `D:\Project\Spiking-Affine-Lazy-Training`（分支 refactor-review，commit db45172）能跑，但分工差、沒人看得懂。演算法照搬思路，分工跟結構不照搬。
+- SALT-FPGA（`D:\Project\SALT-FPGA`，在 FPGA 上跑 SNN 推論的硬體）的訓練端。library 叫 salt，開發者那一側叫 example（系統架構.md「名字」）。
+- 舊專案 `D:\Project\Spiking-Affine-Lazy-Training-legacy`（分支 refactor-review，commit db45172）能跑，但分工差、沒人看得懂。演算法照搬思路，分工跟結構不照搬。
 - 舊專案的文件只當參考：推導在 `docs/math/`，整數推論規格在 `docs/量化模型推論.md`，決策紀錄在 `docs/問題紀錄.md`。`docs/重構問題分類.md`、`docs/專案重構問題.md` 寫的「已定案」要附根據重新審。
 - 舊程式位置：
   - `salt_core/`：`float/`（浮點掃描、替代梯度）、`quant/`（整數掃描、量化轉換、校準）、`connectivity/`（conv、fc 建佇列）、`layers/`、`network.py`、`stream.py`、`capacity.py`、`decoder.py`、`io.py`、`trace.py`、`dormant.py`、`fpga_export.py`
@@ -17,7 +17,7 @@
 - WSL Ubuntu-22.04 的 conda 環境 `jax`（`/home/salt/miniconda3/envs/jax`），跟舊專案共用。
 - 用 WSL 只是因為 JAX 要。WSL 讀寫 D 槽很慢（大量小檔尤其明顯），不需要 JAX 的事（例如大量複製檔案）交給 Windows 原生做。真的不行，使用者會換到 Linux 機器。
 - 兩個專案都不 pip install，各自從根目錄執行，`data`、`example`、`viz` 才不會撞名。
-- 從 Bash 工具呼叫要加 `MSYS_NO_PATHCONV=1`：`MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-22.04 -- bash -lc "cd /mnt/d/Project/Spiking-Affine-Lazy-Training-refactor && ~/miniconda3/envs/jax/bin/python -m pytest"`
+- 從 Bash 工具呼叫要加 `MSYS_NO_PATHCONV=1`：`MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-22.04 -- bash -lc "cd /mnt/d/Project/Spiking-Affine-Lazy-Training && ~/miniconda3/envs/jax/bin/python -m pytest"`
 
 ## 規則
 
@@ -30,7 +30,7 @@
 ## 實作
 
 - **新專案的程式不准帶舊專案的觀念，一點都不行。** 名字、參數、常數、註解、docstring、測試，只照系統架構.md 寫它在新專案裡是什麼、做什麼；不用 `old`、「舊」、「照舊專案」來命名或說明，不寫「舊專案哪個檔」當出處。舊專案只是讀演算法思路的地方，跟它的差別只寫在系統架構.md 的「跟舊專案不同」。
-  - 犯過：切 Val/ 的函式取名 `old_train_val`、參數 `old_root`、常數 `_OLD_VAL_SPLIT_SEED`、註解寫「照舊專案的切法」。這種東西每步留一點，新專案就變成要靠舊專案才看得懂的爛程式，重構白做。
+  - 犯過：切 Val/ 的函式取名 `old_train_val`、參數 `old_root`、常數 `_OLD_VAL_SPLIT_SEED`、註解寫「照舊專案的切法」。這種東西每步留一點，新專案就變成要靠舊專案才看得懂的爛程式，新專案就白寫了。
 - 順序在 `docs/TODO.md`。
 - 程式碼分塊做：每做好一塊，在 `docs/實作架構/` 它所屬功能的檔裡加這一塊的圖（`docs/實作架構-image/`，draw.io）跟幾行說明：對應系統架構.md 哪個框、靠誰、誰用、對外交出什麼、測試在哪；`docs/實作架構.md` 索引那一行補上塊名。小塊各自做好、測好，再組成大塊，一路組到 salt，再接到 example、SALT-FPGA。
   - 新塊加進它所屬功能鏈的檔；三個入口都靠它的放入口共用；對不上任何一個檔，先問使用者，不自己開新檔。
